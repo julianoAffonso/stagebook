@@ -340,6 +340,18 @@ class LibraryRepository @Inject constructor(
     }
 
     /**
+     * What the screen that picks a setlist's songs ends in, in one save: the songs unchecked there leave ([remove]: every
+     * place they had, the breaks kept between the same songs) and the ones checked go in after the rest, in that order.
+     */
+    fun changeSetlistSongs(setId: String, remove: Set<String>, add: List<String>) = updateSet(setId) { s ->
+        val out = s.items.indices.filterTo(HashSet()) { s.items[it] in remove }
+        val kept = if (out.isEmpty()) s else s.copy(items = s.items.filterIndexed { i, _ -> i !in out }, breaks = SetlistBreaks.afterRemoving(s.breaks, s.items.size, out))
+        // (a song deleted while it waited to go in doesn't go in as an empty row)
+        val known = _library.value.songs.mapTo(HashSet()) { it.id }
+        kept.copy(items = kept.items + add.filter { it in known && it !in kept.items }.distinct()).withValidBreaks()
+    }
+
+    /**
      * Replaces the setlist's songs (the QR scanned over a setlist with the same name, the editor on the computer). A
      * break stays before the same song when it's still there, unless the caller says where they go ([breaks]: positions
      * in the new list, already placed by the caller; the editor on the computer shows and moves them).

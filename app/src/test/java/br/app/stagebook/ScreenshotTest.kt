@@ -955,8 +955,8 @@ class ScreenshotTest {
                 setName = s("Show de sábado"),
                 rows = songs.songs.map {
                     br.app.stagebook.ui.setlists.PickRowUi(
-                        it.id, it.title, it.subtitle, inSet = it.id == "1", selected = it.id == "2" || it.id == "3",
-                        songKey = it.songKey, bpm = it.bpm, capo = it.capo, hasTrack = it.hasTrack, order = when (it.id) { "2" -> 2; "3" -> 3; else -> 0 },
+                        it.id, it.title, it.subtitle, inSet = it.id == "1", selected = it.id == "1" || it.id == "2" || it.id == "3",
+                        songKey = it.songKey, bpm = it.bpm, capo = it.capo, hasTrack = it.hasTrack, order = when (it.id) { "1" -> 1; "2" -> 2; "3" -> 3; else -> 0 },
                     )
                 },
                 selectedCount = 2,
