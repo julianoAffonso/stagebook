@@ -130,6 +130,33 @@ class PickSongsRowsTest {
         }
     }
 
+    @Test fun `an uncheck is forgotten when the song leaves the setlist elsewhere, so it does not take the song out again later`() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            runBlocking {
+                val repo = testRepo()
+                val ids = listOf(Song(title = "A", text = "linha"), Song(title = "B", text = "linha"), Song(title = "C", text = "linha")).map(repo::saveSong)
+                val set = repo.createSetlist("Show").also { repo.addToSetlist(it, listOf(ids[0], ids[1])) }
+                val vm = PickSongsViewModel(repo, SavedStateHandle(mapOf("setId" to set)))
+                val job = CoroutineScope(Dispatchers.Main).launch { vm.uiState.collect {} }
+                suspend fun state(ready: (PickSongsUiState) -> Boolean) = withTimeout(TEST_WAIT_MS) { vm.uiState.first(ready) }
+                vm.toggle(ids[1])   // B unchecked here
+                vm.toggle(ids[2])   // C checked here
+                state { it.removedCount == 1 && it.selectedCount == 1 }
+                // someone else (the band, the computer) takes B out and puts C in, then puts B back
+                repo.setSetlistItems(set, listOf(ids[0], ids[2]))
+                state { !it.changed }
+                repo.setSetlistItems(set, listOf(ids[0], ids[2], ids[1]))
+                state { it.inSetCount == 3 }
+                vm.confirmPending()   // leaving the screen: nothing of the old checks is applied
+                assertEquals(listOf(ids[0], ids[2], ids[1]), repo.library.value.setlist(set)!!.items)
+                job.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test fun `a song already in the setlist is a row that can be tapped, ticked and not faded`() {
         var tapped = ""
         val rows = listOf(PickRowUi("1", "Primeira", "A", inSet = true, selected = true, order = 1), PickRowUi("2", "Segunda", "B", inSet = true, selected = false))

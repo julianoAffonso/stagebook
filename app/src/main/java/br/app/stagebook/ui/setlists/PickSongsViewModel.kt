@@ -19,6 +19,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import br.app.stagebook.ui.songs.typingDelay
 
 @Immutable
@@ -99,6 +101,19 @@ class PickSongsViewModel @Inject constructor(
             selectedCount = sel.size, inSetCount = stays.size, removedCount = f.setItems.count { it in out },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PickSongsUiState())
+
+    init {
+        // the setlist changed elsewhere (the band, the computer) with checks pending here: an unchecked song that already
+        // left has nothing more to leave, and a checked one that already went in has nowhere to go. Kept, the old
+        // uncheck took the song out again if it came back later, with nobody asking (audit 29/11)
+        viewModelScope.launch {
+            repository.library.map { it.setlist(setId)?.items }.distinctUntilChanged().collect { items ->
+                val now = items.orEmpty().toHashSet()
+                removed.value.filter { it in now }.let { if (it.size != removed.value.size) savedStateHandle[KEY_REMOVED] = ArrayList(it) }
+                selected.value.filterNot { it in now }.let { if (it.size != selected.value.size) savedStateHandle[KEY_SELECTED] = ArrayList(it) }
+            }
+        }
+    }
 
     fun onQueryChange(q: String) { query.value = q }
 
