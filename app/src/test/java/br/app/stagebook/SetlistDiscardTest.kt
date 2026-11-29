@@ -82,4 +82,34 @@ class SetlistDiscardTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Editar setlist").assertExists()
     }
+
+    @Test fun `asked to be in editing while open, it begins editing, and an edit under way keeps what Discard puts back`() {
+        var ask by androidx.compose.runtime.mutableStateOf(0)
+        var state by androidx.compose.runtime.mutableStateOf(SetlistDetailUiState(loading = false, name = "Show", items = listOf(SetItemUi("a", "a", "A", "", false), SetItemUi("b", "b", "B", "", false))))
+        var restored: Pair<List<String>, List<Int>>? = null
+        compose.setContent {
+            StagebookTheme { SetlistDetailScreen(state, null, {}, {}, {}, {}, {}, { _, _ -> }, onRemove = { _, _ -> }, onDeleteSetlist = {}, onRestore = { ids, br -> restored = ids to br }, editNow = ask) }
+        }
+        compose.onNodeWithContentDescription("Músicas").assertDoesNotExist()   // looking: no + yet
+        ask = 1
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Músicas").assertExists()        // editing now
+        // songs come in from the Songs tab and it is asked again: the edit goes on, and Discard still knows how it began
+        state = state.copy(items = state.items + SetItemUi("c", "c", "C", "", false))
+        ask = 2
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Fechar").performClick()
+        compose.onNodeWithText("Descartar").performClick()
+        assertEquals(listOf("a", "b") to emptyList<Int>(), restored)
+    }
+
+    @Test fun `a setlist asked for editing that is the one open is not opened again`() {
+        val ask = br.app.stagebook.ui.drawer.SetlistRequest("s", edit = true)
+        assertEquals(true, br.app.stagebook.ui.drawer.keepsOpenSetlist("s", ask))
+        assertEquals(false, br.app.stagebook.ui.drawer.keepsOpenSetlist("other", ask))
+        assertEquals(false, br.app.stagebook.ui.drawer.keepsOpenSetlist(null, ask))
+        // looking at it, or its share sheet: opened as before
+        assertEquals(false, br.app.stagebook.ui.drawer.keepsOpenSetlist("s", br.app.stagebook.ui.drawer.SetlistRequest("s")))
+        assertEquals(false, br.app.stagebook.ui.drawer.keepsOpenSetlist("s", br.app.stagebook.ui.drawer.SetlistRequest("s", share = true, edit = true)))
+    }
 }
