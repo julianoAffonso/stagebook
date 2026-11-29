@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.longClick
@@ -54,14 +56,42 @@ class SongsSelectionTest {
 
     @Test fun `adding the selection to a setlist`() {
         var added: Pair<List<String>, String?>? = null
+        var opened = ""
         compose.setContent {
             StagebookTheme {
-                SongsScreen(state, "", {}, {}, {}, {}, initialSelection = listOf("2"), onAddToSetlist = { ids, set, _ -> added = ids to set; AddResult.Added(ids.size, "Sábado") })
+                SongsScreen(state, "", {}, {}, {}, {}, initialSelection = listOf("2"), onAddToSetlist = { ids, set, _, _ -> added = ids to set; AddResult.Added(ids.size, "Sábado", "s1") }, onOpenSetlist = { opened = it })
             }
         }
         compose.onNodeWithContentDescription("Adicionar ao setlist").performClick()
         compose.onNodeWithText("Sábado").performClick()
         assertEquals(listOf("2") to "s1", added)
+        // it goes on in the setlist itself, on the Setlists tab
+        assertEquals("s1", opened)
+    }
+
+    @Test fun `a new setlist from the checked songs asks its name and day in the Setlists tab's window, and opens it`() {
+        var asked: List<Any?>? = null
+        var opened = ""
+        compose.setContent {
+            StagebookTheme {
+                SongsScreen(
+                    state, "", {}, {}, {}, {}, initialSelection = listOf("2", "1"),
+                    onAddToSetlist = { ids, set, name, date -> asked = listOf(ids, set, name, date); AddResult.Added(ids.size, "Show", "novo") }, onOpenSetlist = { opened = it },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Adicionar ao setlist").performClick()
+        compose.onNodeWithText("Novo setlist").performClick()
+        // the same window as the Setlists tab: the name's hint and the show's day, which starts as today
+        compose.onNodeWithText("Sem nome, usa data e hora").assertExists()
+        compose.onNodeWithContentDescription("Escolher a data").assertExists()
+        compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).onLast().performTextInput("Show")   // the window's field, over the search
+        compose.onNodeWithText("OK").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(listOf("2", "1"), null, "Show", br.app.stagebook.data.model.Setlist.today()), asked)
+        assertEquals("novo", opened)
+        // the songs went: nothing stays checked
+        compose.onNodeWithContentDescription("Adicionar ao setlist").assertDoesNotExist()
     }
 
 

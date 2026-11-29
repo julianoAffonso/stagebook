@@ -19,7 +19,7 @@ import br.app.stagebook.ui.setlists.PickSongsRoute
 import br.app.stagebook.ui.setlists.SetlistDetailRoute
 
 /** Something outside the drawer asks it to show a setlist (the stage's menu, a setlist just received or imported). */
-data class SetlistRequest(val setId: String, val share: Boolean = false, val nonce: Long = System.nanoTime())
+data class SetlistRequest(val setId: String, val share: Boolean = false, val nonce: Long = System.nanoTime(), val edit: Boolean = false)   // edit: opens being edited
 
 /**
  * The Setlists tab of the library drawer: the list, a setlist opened (its songs, their order, breaks and sharing) and the
@@ -40,7 +40,7 @@ fun SetlistsPane(
         request?.let {
             // from the list, so another setlist (or the same, on its share sheet) opens as a new entry with its own view model
             inner.popBackStack<SetlistsList>(inclusive = false)
-            inner.navigate(SetlistDetail(it.setId, it.share))
+            inner.navigate(SetlistDetail(it.setId, it.share, it.edit))
             onRequestHandled()
         }
     }

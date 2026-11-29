@@ -72,7 +72,7 @@ data class SetPick(val id: String, val name: String)
 
 /** Adding a selection to a setlist: added (how many, where) or over what the setlist's QR holds. */
 sealed interface AddResult {
-    data class Added(val count: Int, val set: String) : AddResult
+    data class Added(val count: Int, val set: String, val id: String = "") : AddResult   // id: the setlist, to open it
     data object Limit : AddResult
     data object Gone : AddResult   // the setlist was deleted meanwhile (on another screen, or by the band)
 }
@@ -230,17 +230,18 @@ class SongsViewModel @Inject constructor(
     }
 
     /**
-     * Adds the selection to a setlist ([setId]), or to a new one named [newName] (empty = date and time, as on the
-     * Setlists tab). The ones already there stay where they are; it stops before going over what the QR can hold.
+     * Adds the selection to a setlist ([setId]), or to a new one named [newName] (empty = date and time) for the show
+     * day [date], as on the Setlists tab. The ones already there stay where they are; it stops before going over what the
+     * QR can hold.
      */
-    fun addToSetlist(ids: List<String>, setId: String?, newName: String): AddResult {
+    fun addToSetlist(ids: List<String>, setId: String?, newName: String, date: String = br.app.stagebook.data.model.Setlist.today()): AddResult {
         val lib = repository.library.value
         val name = newName.ifBlank { br.app.stagebook.data.model.Setlist.defaultName() }
         val set = (if (setId != null) lib.setlist(setId) ?: return AddResult.Gone else null) ?: br.app.stagebook.data.model.Setlist(name = name)
         val extra = ids.filterNot { it in set.items }
         if (!br.app.stagebook.domain.QrPayload.fits(set, lib, extraIds = extra)) return AddResult.Limit
-        val id = setId ?: repository.createSetlist(name)
+        val id = setId ?: repository.createSetlist(name, date)
         repository.addToSetlist(id, extra)
-        return AddResult.Added(extra.size, set.name)
+        return AddResult.Added(extra.size, set.name, id)
     }
 }

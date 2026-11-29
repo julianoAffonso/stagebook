@@ -75,6 +75,7 @@ fun SongsRoute(
     onSync: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val drawer = br.app.stagebook.ui.drawer.LocalDrawer.current
     val editorQueue = br.app.stagebook.data.LocalEditorQueue.current
     val online by viewModel.online.collectAsStateWithLifecycle()
     val localNet by viewModel.localNet.collectAsStateWithLifecycle()
@@ -131,6 +132,8 @@ fun SongsRoute(
         tagsOf = viewModel::tagsOf,
         onDeleteMany = viewModel::deleteMany,
         onAddToSetlist = viewModel::addToSetlist,
+        // the setlist the songs went into opens on the Setlists tab, being edited: the same place a setlist made there ends in
+        onOpenSetlist = { id -> drawer?.editSetlist?.invoke(id) },
         pdfSizesOf = viewModel::pdfSizesOf,
         selectionState = viewModel.selection,
         pickModeState = viewModel.pickMode,
@@ -172,7 +175,8 @@ fun SongsScreen(
     // the tags of every chosen song, the ones the search hides included
     tagsOf: (ids: List<String>) -> List<List<String>> = { ids -> uiState.songs.filter { it.id in ids }.map { it.tags } },
     onDeleteMany: (List<String>) -> Unit = {},
-    onAddToSetlist: (ids: List<String>, setId: String?, newName: String) -> AddResult = { _, _, _ -> AddResult.Limit },
+    onAddToSetlist: (ids: List<String>, setId: String?, newName: String, date: String) -> AddResult = { _, _, _, _ -> AddResult.Limit },
+    onOpenSetlist: (setId: String) -> Unit = {},   // the setlist the checked songs went into, to go on with it
     pdfSizesOf: (List<String>) -> List<Long> = { emptyList() },   // the PDFs the chosen songs would carry: the internet says if they fit
     onImportPdfs: (() -> Unit)? = null,   // "Import PDFs" in the + menu
     onImportPdfSites: (() -> Unit)? = null,   // "PDFs from sites" in the + menu
@@ -373,7 +377,7 @@ fun SongsScreen(
     }
     // what adding the chosen songs to a setlist ended in, said the same way from both windows
     fun added(r: AddResult) = when (r) {
-        is AddResult.Added -> { message.show(addedMessage(r)); selected = emptyList() }
+        is AddResult.Added -> { message.show(addedMessage(r)); selected = emptyList(); pickMode = false; if (r.id.isNotEmpty()) onOpenSetlist(r.id) else Unit }
         AddResult.Limit -> limit = true
         AddResult.Gone -> message.show(res.getString(R.string.songs_set_gone))
     }
@@ -381,17 +385,17 @@ fun SongsScreen(
         SetPickDialog(uiState.sets, onPick = { id ->
             addingToSet = false
             if (id == null) naming = true
-            else added(onAddToSetlist(selected, id, ""))
+            else added(onAddToSetlist(selected, id, "", ""))
         }, onDismiss = { addingToSet = false })
     }
     if (naming) {
-        br.app.stagebook.ui.components.TextInputDialog(
+        // the Setlists tab's own "New setlist" window, name and show day (user, 29/11: one way to make a setlist)
+        br.app.stagebook.ui.setlists.SetlistEditDialog(
             title = stringResource(R.string.sets_new),
-            initial = "",
-            placeholder = stringResource(R.string.sets_name_hint),
-            onConfirm = { name ->
-                added(onAddToSetlist(selected, null, name))
-            },
+            name = "",
+            date = br.app.stagebook.data.model.Setlist.today(),
+            namePlaceholder = stringResource(R.string.sets_name_hint),
+            onConfirm = { name, date -> added(onAddToSetlist(selected, null, name, date)) },
             onDismiss = { naming = false },
         )
     }
