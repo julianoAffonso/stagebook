@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flatMapLatest
 import br.app.stagebook.domain.SongGroups
 
 @Immutable
@@ -95,6 +96,8 @@ class SongsViewModel @Inject constructor(
     private val bandTrust: BandTrust,
     private val bandInternet: BandInternet,
     private val pdfImporter: br.app.stagebook.data.PdfImporter,
+    // what was checked comes back when Android ends the app in the background and the person returns (audit 29/11)
+    private val saved: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
 ) : ViewModel() {
     // the Share sheet's internet code and band send, shared with the setlist screen
     private val share = br.app.stagebook.ui.share.ShareSender(viewModelScope, repository, connectivity, bandLink, bandTrust, bandInternet)
@@ -136,8 +139,8 @@ class SongsViewModel @Inject constructor(
      * here, not in the screen: the list leaves the composition when the menu closes or another tab shows, and what was
      * checked is a setlist half made (user, 29/11: the singer left the screen in a show and lost it all).
      */
-    val selection = androidx.compose.runtime.mutableStateOf<List<String>>(emptyList())
-    val pickMode = androidx.compose.runtime.mutableStateOf(false)
+    val selection = androidx.compose.runtime.mutableStateOf<List<String>>(saved.get<ArrayList<String>>(KEY_SELECTION).orEmpty())
+    val pickMode = androidx.compose.runtime.mutableStateOf(saved.get<Boolean>(KEY_PICK_MODE) == true)
 
     private val query = MutableStateFlow("")
     private val search = repository.songSearch
@@ -221,11 +224,19 @@ class SongsViewModel @Inject constructor(
     fun deleteMany(ids: List<String>) = repository.deleteSongs(ids)
 
     init {
-        // a song deleted elsewhere (the band, the computer) leaves the selection: the count and the numbers stay true
+        // written only when one of them changes: nothing runs while the list is left alone
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { selection.value }.collect { saved[KEY_SELECTION] = ArrayList(it) } }
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { pickMode.value }.collect { saved[KEY_PICK_MODE] = it } }
+        // a song deleted elsewhere (the band, the computer) leaves the selection: the count and the numbers stay true.
+        // The library is only watched while something is checked: this view model lives as long as the app, and with
+        // nothing checked every zoom saved or play counted on stage built a set of all the songs for nothing (audit 29/11)
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
         viewModelScope.launch {
-            repository.library.map { l -> l.songs.mapTo(HashSet()) { it.id } }.distinctUntilChanged().collect { known ->
-                if (repository.loaded.value && selection.value.any { it !in known }) selection.value = selection.value.filter { it in known }
-            }
+            androidx.compose.runtime.snapshotFlow { selection.value.isNotEmpty() }.distinctUntilChanged()
+                .flatMapLatest { some -> if (some) repository.library.map { l -> l.songs.mapTo(HashSet()) { it.id } }.distinctUntilChanged() else kotlinx.coroutines.flow.emptyFlow() }
+                .collect { known ->
+                    if (repository.loaded.value && selection.value.any { it !in known }) selection.value = selection.value.filter { it in known }
+                }
         }
     }
 
@@ -243,5 +254,10 @@ class SongsViewModel @Inject constructor(
         val id = setId ?: repository.createSetlist(name, date)
         repository.addToSetlist(id, extra)
         return AddResult.Added(extra.size, set.name, id)
+    }
+
+    private companion object {
+        const val KEY_SELECTION = "selection"
+        const val KEY_PICK_MODE = "pickMode"
     }
 }
