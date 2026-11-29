@@ -375,14 +375,6 @@ class ScreenshotTest {
         )
     })
 
-    @Test fun setlistJourney6FromSongs() = journey("jornada_setlist_6_das_musicas", {
-        DrawerShot(HomeTab.SONGS) {
-            SongsScreen(songs.copy(sets = listOf(br.app.stagebook.ui.songs.SetPick("1", s("Show de sábado")), br.app.stagebook.ui.songs.SetPick("3", s("Casamento")))), "", {}, {}, {}, {}, it, initialSelection = listOf("2", "3"))
-        }
-    }) {
-        compose.onNodeWithContentDescription(str(R.string.songs_add_to_set)).performClick()
-    }
-
     // importer: the web page stays blank in the test (WebView without network); checks the top bar and the button
     @Test fun importTablet() = shoot("tablet_10_importar") { ImportScreen(ImportUiState(), "Hazard", {}, {}, {}) }
 
@@ -1744,6 +1736,16 @@ class ScreenshotTest {
             ),
             queueSite = { "Cifra Club" },
         )
+    }
+
+    // which setlist the checked songs go into: the sheet's content, as Share's
+    private val setPicks get() = listOf(br.app.stagebook.ui.songs.SetPick("1", s("Show de sábado"), 12, "2026-11-28"), br.app.stagebook.ui.songs.SetPick("3", s("Casamento"), 20, "2026-12-05"))
+
+    @Test @Config(qualifiers = PHONE)
+    fun setPickSheetPhone() = shoot("jornada_setlist_6_das_musicas") { br.app.stagebook.ui.songs.SetPickOptions(setPicks, {}) }
+
+    @Test fun setPickSheetTablet() = shoot("jornada_setlist_6_das_musicas_tablet") {
+        androidx.compose.foundation.layout.Column(Modifier.width(640.dp)) { br.app.stagebook.ui.songs.SetPickOptions(setPicks, {}) }
     }
 
     // ---- share: the sheet (with and without internet) and the ready code ----

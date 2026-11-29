@@ -382,7 +382,7 @@ fun SongsScreen(
         AddResult.Gone -> message.show(res.getString(R.string.songs_set_gone))
     }
     if (addingToSet) {
-        SetPickDialog(uiState.sets, onPick = { id ->
+        SetPickSheet(uiState.sets, onPick = { id ->
             addingToSet = false
             if (id == null) naming = true
             else added(onAddToSetlist(selected, id, "", ""))
@@ -401,24 +401,6 @@ fun SongsScreen(
     }
     // several songs at once: the setlist may still have room, only not for all of them (device test B-11)
     if (limit) InfoDialog(stringResource(R.string.qr_limit_batch_title), stringResource(R.string.qr_limit_batch), { limit = false })
-}
-
-/** Which setlist the selection goes into, or a new one. */
-@Composable
-private fun SetPickDialog(sets: List<SetPick>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
-    br.app.stagebook.ui.components.FollowBusyWhile()
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.songs_add_to_set_title)) },
-        text = {
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                SongListItem(title = stringResource(R.string.sets_new), subtitle = "", onClick = { onPick(null) }, leading = { Icon(AppIcons.Add, null, tint = MaterialTheme.colorScheme.primary) })
-                sets.forEach { s -> SongListItem(title = s.name, subtitle = "", onClick = { onPick(s.id) }) }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
 }
 
 // a header's key can't be a song's id

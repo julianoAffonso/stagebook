@@ -148,4 +148,19 @@ class SongsSelectionTest {
         compose.onNodeWithContentDescription("Adicionar ao setlist").assertExists()
         assertEquals(listOf("2", "1"), held.value)
     }
+
+    @Test fun `the sheet that asks which setlist shows a new one first, then each setlist with its songs and day`() {
+        var picked: String? = "none"
+        val sets = listOf(SetPick("s1", "Sábado", 12, "2026-11-28"), SetPick("s2", "Sem dia", 0, ""))
+        compose.setContent { StagebookTheme { br.app.stagebook.ui.songs.SetPickOptions(sets, { picked = it }) } }
+        val new = compose.onNodeWithText("Novo setlist", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val first = compose.onNodeWithText("Sábado", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals(true, new.bottom <= first.top)
+        compose.onNodeWithText("12 músicas · 28 de nov. de 2026", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Nenhuma música", useUnmergedTree = true).assertExists()   // no day: only the count
+        compose.onNodeWithText("Sábado").performClick()
+        assertEquals("s1", picked)
+        compose.onNodeWithText("Novo setlist").performClick()
+        assertEquals(null, picked)
+    }
 }

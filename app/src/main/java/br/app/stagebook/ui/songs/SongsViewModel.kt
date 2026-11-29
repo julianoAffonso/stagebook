@@ -68,7 +68,7 @@ data class SongsUiState(
 )
 
 @Immutable
-data class SetPick(val id: String, val name: String)
+data class SetPick(val id: String, val name: String, val count: Int = 0, val date: String = "")   // how many songs and the show's day, as on its card
 
 /** Adding a selection to a setlist: added (how many, where) or over what the setlist's QR holds. */
 sealed interface AddResult {
@@ -154,7 +154,7 @@ class SongsViewModel @Inject constructor(
     private data class Filters(val tags: Set<String>, val show: br.app.stagebook.domain.PlayShow, val order: br.app.stagebook.domain.SongOrder, val day: String?)
     private val filters = combine(chosenTags, show, order, day, ::Filters)
     // the setlists for "Add to which setlist?": they change without the songs changing (audit 01/11)
-    private val setPicks = repository.library.map { l -> l.sets.map { SetPick(it.id, it.name) } }.distinctUntilChanged()
+    private val setPicks = repository.library.map { l -> l.sets.map { SetPick(it.id, it.name, it.items.size, it.date) } }.distinctUntilChanged()
 
     // key, tempo, capo and the index letter of every song, shared with the screen that picks songs for a setlist
     private val facts = RowFactsReader().of(repository.library.map { it.songs })
