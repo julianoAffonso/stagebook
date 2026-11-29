@@ -663,7 +663,15 @@ function drawPdf() {
   const preview = $("pdf-preview");
   preview.hidden = !has;
   // (with a trim, only the part kept, as the stage will show it)
-  if (has) loadPdfPage(0).then(async (url) => { if (url) { preview.src = await croppedPage(url, cropFor(current.pdfCrops || [], 0)); preview.alt = t.pdfPreview; } else preview.hidden = true; });
+  // (another song opened, or this one closed, while the page was coming: that picture is not for what is on screen now)
+  const song = current;
+  if (has) loadPdfPage(0).then(async (url) => {
+    if (current !== song) return;
+    if (!url) { preview.hidden = true; return; }
+    const src = await croppedPage(url, cropFor(song.pdfCrops || [], 0));
+    if (current !== song) return;
+    preview.src = src; preview.alt = t.pdfPreview;
+  });
   preview.style.filter = current && current.pdfInvert ? "invert(1)" : "";
   $("pdf-invert").checked = !!(current && current.pdfInvert);
   $("pdf-invert").parentElement.hidden = !has;
@@ -836,15 +844,16 @@ async function sendPdf(file) {
 const pdfPages = new Map();
 async function loadPdfPage(n) {
   if (!current || !current.id || !current.pdf) return "";
-  const key = `${current.id}:${current.pdf}:${n}`;
+  const song = current;   // the song may be closed while the page comes: what follows is about the one asked for
+  const key = `${song.id}:${song.pdf}:${n}`;
   if (pdfPages.has(key)) return pdfPages.get(key);
-  const r = await fetch(`/api/songs/${encodeURIComponent(current.id)}/pdf-page?n=${n}&v=${encodeURIComponent(current.pdf)}`, { headers: { "X-Stagebook": "1" }, credentials: "same-origin" }).catch(() => null);
+  const r = await fetch(`/api/songs/${encodeURIComponent(song.id)}/pdf-page?n=${n}&v=${encodeURIComponent(song.pdf)}`, { headers: { "X-Stagebook": "1" }, credentials: "same-origin" }).catch(() => null);
   if (!r || r.status !== 200) return "";
   const url = URL.createObjectURL(await r.blob());
   // two loads of the same page at once: the first one's picture is let go, not left behind
   if (pdfPages.has(key)) URL.revokeObjectURL(pdfPages.get(key));
   // room for every page of this PDF: the pages window shows them all, and with 12 kept each click drew the rest again
-  if (pdfPages.size > Math.max(12, (current.pdfPages || 0) + 2)) { URL.revokeObjectURL(pdfPages.values().next().value); pdfPages.delete(pdfPages.keys().next().value); }
+  if (pdfPages.size > Math.max(12, (song.pdfPages || 0) + 2)) { URL.revokeObjectURL(pdfPages.values().next().value); pdfPages.delete(pdfPages.keys().next().value); }
   pdfPages.set(key, url);
   return url;
 }
@@ -955,14 +964,15 @@ async function cropInkOfPage(n) {
   return cropInk(ctx.getImageData(0, 0, w, h).data, w, h);
 }
 $("crop-auto").onclick = async () => {
-  const scope = cropScope(), asked = cropPage, button = $("crop-auto");
+  const scope = cropScope(), asked = cropPage, button = $("crop-auto"), song = current;
   button.disabled = true;
   try {
     const frames = [];
     for (const n of scope === CROP_ALL ? cropSample(current.pdfPages || 1) : [asked]) frames.push(await cropInkOfPage(n));
     const found = cropAround(frames);
-    // the page or the scope changed while the pages were read: that frame is not for what is on screen now
-    if (found && scope === cropScope() && asked === cropPage) { cropRect = cropValid({ ...found, page: scope }); drawCrop(); }
+    // the page, the scope or the song changed while the pages were read (or the window was closed): that frame is not
+    // for what is on screen now
+    if (found && current === song && $("crop-dialog").open && scope === cropScope() && asked === cropPage) { cropRect = cropValid({ ...found, page: scope }); drawCrop(); }
   } finally { button.disabled = false; }
 };
 // the frame is dragged by the edge nearest the pointer, or by its inside (from where the pointer went down)
