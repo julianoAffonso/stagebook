@@ -39,7 +39,8 @@ class SongRowsAlignedTest {
     @Test fun `the song list's selection box sits the setlist's small gap from the title`() {
         val state = SongsUiState(loading = false, songs = listOf(SongRowUi("1", "Hazard", "Richard Marx")), total = 1)
         compose.setContent { StagebookTheme { SongsScreen(state, "", {}, {}, {}, {}, initialSelection = listOf("1")) } }
-        assertEquals((Spacing.m + 48.dp + Spacing.s).value, titleOffset("Hazard").value, 0.6f)   // the box here is tappable: 48 dp
+        // the box here is tappable: 48 dp; a checked song carries the number of its place after it, as when choosing songs
+        assertEquals((Spacing.m + 48.dp + br.app.stagebook.ui.components.NUMBER_COMPACT + Spacing.s).value, titleOffset("Hazard").value, 0.6f)
     }
 
     @Test fun `the choose songs box sits the setlist's small gap from the title`() {

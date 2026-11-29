@@ -18,10 +18,13 @@ class Selection(val state: MutableState<List<String>>) {
     fun toggle(id: String) { state.value = state.value.let { if (id in it) it - id else it + id } }
 }
 
-/** The selection, kept across rotation; back ends it while it's on. */
+/**
+ * The selection, kept across rotation; back ends it while it's on, unless [backClears] is off (the songs' list: what was
+ * checked there is a setlist half made, and only the ✕ lets go of it).
+ */
 @Composable
-fun rememberSelection(initial: List<String> = emptyList()): Selection {
+fun rememberSelection(initial: List<String> = emptyList(), backClears: Boolean = true): Selection {
     val selection = Selection(rememberSaveable { mutableStateOf(initial) })
-    BackHandler(enabled = selection.active) { selection.state.value = emptyList() }
+    BackHandler(enabled = backClears && selection.active) { selection.state.value = emptyList() }
     return selection
 }

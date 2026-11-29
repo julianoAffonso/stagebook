@@ -1,8 +1,10 @@
 package br.app.stagebook
 
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
@@ -14,6 +16,10 @@ import br.app.stagebook.ui.songs.SongRowUi
 import br.app.stagebook.ui.songs.SongsScreen
 import br.app.stagebook.ui.songs.SongsUiState
 import br.app.stagebook.ui.theme.StagebookTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +34,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "pt-rBR-w1100dp-h720dp-land-xhdpi", application = android.app.Application::class)
 class SongsSelectionTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     private val state = SongsUiState(
         loading = false,
@@ -71,8 +77,45 @@ class SongsSelectionTest {
 
     @Test fun `selecting, the top bar shows how many and select all takes every song`() {
         compose.setContent { StagebookTheme { SongsScreen(state, "", {}, {}, {}, {}, initialSelection = listOf("1")) } }
-        compose.onNodeWithText("1").assertExists()
+        compose.onAllNodesWithText("1").assertCountEquals(2)   // the count at the top and the song's place
         compose.onNodeWithContentDescription("Selecionar todas").performClick()
-        compose.onNodeWithText("2").assertExists()
+        compose.onAllNodesWithText("2").assertCountEquals(2)
+    }
+
+    @Test fun `each checked song shows the place it was checked in`() {
+        compose.setContent { StagebookTheme { SongsScreen(state, "", {}, {}, {}, {}) } }
+        compose.onNodeWithText("Tempo Perdido").performTouchInput { longClick() }
+        compose.onNodeWithText("Hazard").performClick()
+        // the second song of the list was checked first: it is the 1st of the setlist
+        val first = compose.onAllNodesWithText("1", useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
+        val tempo = compose.onNodeWithText("Tempo Perdido", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val hazard = compose.onNodeWithText("Hazard", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals("the 1 is on Tempo Perdido's row", true, first.top >= tempo.top - 20.dp && first.top > hazard.bottom - 4.dp)
+        compose.onNodeWithContentDescription("Adicionar ao setlist").assertExists()
+    }
+
+    @Test fun `back does not let go of the checked songs, only the X does`() {
+        compose.setContent { StagebookTheme { SongsScreen(state, "", {}, {}, {}, {}, initialSelection = listOf("1", "2")) } }
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Adicionar ao setlist").assertExists()
+        compose.onNodeWithContentDescription("Sair da seleção").performClick()
+        compose.onNodeWithContentDescription("Adicionar ao setlist").assertDoesNotExist()
+    }
+
+    @Test fun `the checked songs are still there after the list left the screen and came back`() {
+        val held = androidx.compose.runtime.mutableStateOf(emptyList<String>())
+        val pick = androidx.compose.runtime.mutableStateOf(false)
+        var shown by androidx.compose.runtime.mutableStateOf(true)
+        compose.setContent { StagebookTheme { if (shown) SongsScreen(state, "", {}, {}, {}, {}, selectionState = held, pickModeState = pick) } }
+        compose.onNodeWithText("Tempo Perdido").performTouchInput { longClick() }
+        compose.onNodeWithText("Hazard").performClick()
+        shown = false   // another tab, or the menu closed
+        compose.waitForIdle()
+        compose.onNodeWithText("Hazard").assertDoesNotExist()
+        shown = true
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Adicionar ao setlist").assertExists()
+        assertEquals(listOf("2", "1"), held.value)
     }
 }

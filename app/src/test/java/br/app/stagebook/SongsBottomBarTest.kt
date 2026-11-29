@@ -62,7 +62,7 @@ class SongsBottomBarTest {
         compose.waitForIdle()
         compose.onNodeWithText("Wonderwall").performClick()   // chooses it instead of opening it
         compose.waitForIdle()
-        compose.onNodeWithText("1", substring = true).assertExists()
+        compose.onAllNodesWithText("1", useUnmergedTree = true).assertCountEquals(2)   // the count at the top and the song's place
         compose.onNodeWithContentDescription("Selecionar músicas").performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Nova e importar").assertIsDisplayed()

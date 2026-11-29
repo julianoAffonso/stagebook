@@ -132,6 +132,8 @@ fun SongsRoute(
         onDeleteMany = viewModel::deleteMany,
         onAddToSetlist = viewModel::addToSetlist,
         pdfSizesOf = viewModel::pdfSizesOf,
+        selectionState = viewModel.selection,
+        pickModeState = viewModel.pickMode,
     )
 }
 
@@ -175,6 +177,9 @@ fun SongsScreen(
     onImportPdfs: (() -> Unit)? = null,   // "Import PDFs" in the + menu
     onImportPdfSites: (() -> Unit)? = null,   // "PDFs from sites" in the + menu
     indexPinned: Boolean = false,   // screenshots and tests: the A to Z index shows without a scroll
+    // the checked songs and the boxes, held by the caller so they outlive this screen (null: kept here, tests and previews)
+    selectionState: androidx.compose.runtime.MutableState<List<String>>? = null,
+    pickModeState: androidx.compose.runtime.MutableState<Boolean>? = null,
 ) {
     var deletingMany by remember { mutableStateOf(false) }
     var addingToSet by remember { mutableStateOf(false) }
@@ -190,12 +195,17 @@ fun SongsScreen(
     val filtering = query.isNotBlank() || uiState.chosenTags.isNotEmpty() || uiState.show != br.app.stagebook.domain.PlayShow.ALL
     // tags of these songs (one from the ⋮, or the selection)
     var tagging by remember { mutableStateOf<List<String>?>(null) }
-    // selection to share several: holding a song (or ⋮ → Share) starts it; back or ✕ ends it
-    val selection = br.app.stagebook.ui.components.rememberSelection(initialSelection)
+    // selection to share several or to make a setlist: holding a song starts it and only the ✕ ends it. Back, another
+    // tab and the menu closing keep it (user, 29/11)
+    val selection = if (selectionState != null) remember(selectionState) { br.app.stagebook.ui.components.Selection(selectionState) }
+        else br.app.stagebook.ui.components.rememberSelection(initialSelection, backClears = false)
     var selected by selection.state
+    // the place each checked song has: the order they go into a setlist
+    val places = remember(selected) { HashMap<String, Int>(selected.size * 2).also { m -> selected.forEachIndexed { i, id -> m[id] = i + 1 } } }
     var sharing by rememberSaveable { mutableStateOf(false) }
     // the boxes also come on by the checklist button at the bottom, with nothing chosen yet (SongbookPro's way)
-    var pickMode by rememberSaveable { mutableStateOf(false) }
+    val pickState = pickModeState ?: rememberSaveable { mutableStateOf(false) }
+    var pickMode by pickState
     androidx.activity.compose.BackHandler(enabled = pickMode && !selection.active) { pickMode = false }
     val selecting = selection.active || pickMode
     val toggle = selection::toggle
@@ -256,7 +266,14 @@ fun SongsScreen(
                                 subtitle = song.subtitle,
                                 onClick = { if (selecting) toggle(song.id) else onOpen(song.id) },
                                 onLongClick = { toggle(song.id) },
-                                leading = if (selecting) { { Checkbox(song.id in selected, { toggle(song.id) }) } } else null,
+                                // the box and, once checked, its place in the order (the same as picking songs inside a setlist)
+                                leading = if (selecting) { {
+                                    val place = places[song.id]
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(place != null, { toggle(song.id) })
+                                        if (place != null) br.app.stagebook.ui.components.NumberBadge(place, compact = true)
+                                    }
+                                } } else null,
                                 // what the musician checks before the song, as on a setlist's rows (user, 13/11)
                                 trailing = { SongFacts(song.songKey, song.bpm, song.capo, song.hasTrack, hasPdf = song.hasPdf) },
                                 // animate only the removal on delete: enter and move animated dozens of rows on every

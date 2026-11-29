@@ -131,6 +131,14 @@ class SongsViewModel @Inject constructor(
     val online: StateFlow<Boolean> = connectivity.online.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     val localNet: StateFlow<Boolean> = connectivity.localNet.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    /**
+     * The songs checked in the list, in the order they were checked, and the boxes turned on with none checked yet. Kept
+     * here, not in the screen: the list leaves the composition when the menu closes or another tab shows, and what was
+     * checked is a setlist half made (user, 29/11: the singer left the screen in a show and lost it all).
+     */
+    val selection = androidx.compose.runtime.mutableStateOf<List<String>>(emptyList())
+    val pickMode = androidx.compose.runtime.mutableStateOf(false)
+
     private val query = MutableStateFlow("")
     private val search = repository.songSearch
     private val chosenTags = MutableStateFlow(emptySet<String>())
@@ -211,6 +219,15 @@ class SongsViewModel @Inject constructor(
 
 
     fun deleteMany(ids: List<String>) = repository.deleteSongs(ids)
+
+    init {
+        // a song deleted elsewhere (the band, the computer) leaves the selection: the count and the numbers stay true
+        viewModelScope.launch {
+            repository.library.map { l -> l.songs.mapTo(HashSet()) { it.id } }.distinctUntilChanged().collect { known ->
+                if (repository.loaded.value && selection.value.any { it !in known }) selection.value = selection.value.filter { it in known }
+            }
+        }
+    }
 
     /**
      * Adds the selection to a setlist ([setId]), or to a new one named [newName] (empty = date and time, as on the
