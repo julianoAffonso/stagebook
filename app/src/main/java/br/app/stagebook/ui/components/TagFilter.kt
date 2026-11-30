@@ -63,12 +63,33 @@ fun TagFilter(tags: List<String>, chosen: Set<String>, onChange: (Set<String>) -
                 contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
             )
             HorizontalDivider()
+            TagChips(tags, chosen, onChange)
+        }
+    }
+}
+
+/**
+ * The tags as chips side by side, the chosen ones filled (user, 30/11: one tag a line, 17 of them, pushed the order to
+ * the end of the menu and took the whole height). Several at a time; the menu stays open while choosing.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TagChips(tags: List<String>, chosen: Set<String>, onChange: (Set<String>) -> Unit) {
+    // the chips keep their drawn height (32 dp) with 8 dp between the rows: with the 48 dp touch height each the rows
+    // sat as far apart as the lines they replaced. The outline is said out loud: the menu's colour swallowed the default
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides androidx.compose.ui.unit.Dp.Unspecified) {
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.padding(horizontal = Spacing.m).padding(top = Spacing.xs, bottom = Spacing.m),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.s),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.s),
+        ) {
             tags.forEach { t ->
-                DropdownMenuItem(
-                    text = { Text(t, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    onClick = { onChange(if (t in chosen) chosen - t else chosen + t) },
-                    leadingIcon = { Checkbox(t in chosen, onCheckedChange = null) },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                val on = t in chosen
+                androidx.compose.material3.FilterChip(
+                    selected = on,
+                    onClick = { onChange(if (on) chosen - t else chosen + t) },
+                    label = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(enabled = true, selected = on, borderColor = MaterialTheme.colorScheme.outline),
                 )
             }
         }
@@ -88,8 +109,8 @@ private fun CloseFilter(onClose: () -> Unit) {
 
 /**
  * The Songs list's one control for what shows and in what order (user, 19/11: most and least played in the same field
- * as the tags): Show (all, played in the last 30 days, never played), the tags, and the Order (A to Z, most played,
- * least played). Like the tags alone, the menu stays open while choosing; the field sums up what is on.
+ * as the tags): Show (all, played in the last 30 days, never played), the Order (A to Z, most played, least played)
+ * and the tags. Like the tags alone, the menu stays open while choosing; the field sums up what is on.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,22 +164,16 @@ fun SongFilter(
                     if (fit != order) onOrder(fit)
                 }
             }
-            if (tags.isNotEmpty()) {
-                HorizontalDivider()
-                heading(stringResource(R.string.tags_filter))
-                tags.forEach { t ->
-                    DropdownMenuItem(
-                        text = { Text(t, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        onClick = { onTags(if (t in chosen) chosen - t else chosen + t) },
-                        leadingIcon = { Checkbox(t in chosen, onCheckedChange = null) },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                    )
-                }
-            }
+            // the two blocks of fixed size first; the tags, which grow with the library, go last (user, 30/11)
             HorizontalDivider()
             heading(stringResource(R.string.songs_order))
             val orders = br.app.stagebook.domain.PlayStats.ordersFor(show)
             orderNames.forEach { (value, name) -> radio(name, order == value, enabled = value in orders) { onOrder(value) } }
+            if (tags.isNotEmpty()) {
+                HorizontalDivider()
+                heading(stringResource(R.string.tags_filter))
+                TagChips(tags, chosen, onTags)
+            }
         }
     }
 }

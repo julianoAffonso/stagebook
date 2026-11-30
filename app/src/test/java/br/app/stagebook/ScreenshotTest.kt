@@ -2242,7 +2242,11 @@ class ScreenshotTest {
     }
 
     // the tag filter open: several ticked at once, and with large system text (user, 01/11)
-    private val tagged = songs.copy(tags = listOf(s("Abertura de show"), s("Internacional"), s("Lenta"), s("Nacional"), s("Rock anos 80")), chosenTags = setOf(s("Nacional"), s("Rock anos 80")))
+    // a dozen and a half, as a real library has: side by side they still fit the menu without scrolling (user, 30/11)
+    private val tagged = songs.copy(
+        tags = listOf("60", "70", "80", "90", "2000", s("Abertura de show"), s("Balada"), "Blues", "Classic", "Grunge", s("Infantil"), s("Internacional"), s("Lenta"), s("Nacional"), "Pop", "Rock", s("Rock anos 80")),
+        chosenTags = setOf(s("Nacional"), s("Rock anos 80")),
+    )
 
     private fun tagFilterOpen(name: String, fontScale: Float) {
         compose.setContent {
