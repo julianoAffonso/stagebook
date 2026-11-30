@@ -885,6 +885,9 @@
     <string name="scan_again">Scan again</string>
     <string name="scan_fetch_again">Fetch again</string>
     <string name="scan_create">Create setlist</string>
+    <string name="scan_leave_confirm">Leave without creating the setlist?</string>
+    <string name="scan_leave_songs_confirm">Leave without adding the songs?</string>
+    <string name="scan_leave">Leave</string>
     <plurals name="scan_missing_title">
         <item quantity="one">%1$d song will be left out</item>
         <item quantity="other">%1$d songs will be left out</item>

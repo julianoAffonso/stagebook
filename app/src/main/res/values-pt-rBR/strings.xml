@@ -918,6 +918,9 @@
     <string name="scan_again">Ler de novo</string>
     <string name="scan_fetch_again">Buscar de novo</string>
     <string name="scan_create">Criar setlist</string>
+    <string name="scan_leave_confirm">Sair sem criar o setlist?</string>
+    <string name="scan_leave_songs_confirm">Sair sem adicionar as músicas?</string>
+    <string name="scan_leave">Sair</string>
     <plurals name="scan_missing_title">
         <item quantity="one">%1$d música vai ficar de fora</item>
         <item quantity="many">%1$d músicas vão ficar de fora</item>

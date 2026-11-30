@@ -197,6 +197,16 @@ fun ScanSetlistScreen(
     fromLink: Boolean = false,   // came from a link: no word about the 3 words (user, 07/11)
 ) {
     var comparing by rememberSaveable { mutableStateOf<Int?>(null) }   // row with "See what changes" open
+    // leaving the review without creating or adding always asks first (user, 30/11): the arrow and the system's back
+    // are easy to hit, and the choices made on the rows go with the screen
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val reviewing = ui is ScanUi.Review
+    val back = { if (reviewing) leaving = true else onBack() }
+    androidx.activity.compose.BackHandler(enabled = reviewing) { leaving = true }
+    if (leaving && reviewing) br.app.stagebook.ui.components.ConfirmDialog(
+        stringResource(if ((ui as? ScanUi.Review)?.songsOnly == true) R.string.scan_leave_songs_confirm else R.string.scan_leave_confirm),
+        stringResource(R.string.scan_leave), onConfirm = onBack, onDismiss = { leaving = false },
+    )
     CenteredContent(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = Spacing.m)) {
             ScreenHeader(
@@ -211,7 +221,7 @@ fun ScanSetlistScreen(
                         else -> R.string.scan_title
                     },
                 ),
-                Modifier.padding(top = Spacing.s, bottom = Spacing.m), onBack = onBack,
+                Modifier.padding(top = Spacing.s, bottom = Spacing.m), onBack = back,
             ) {
                 // reading or fetching again is an icon by the title: the bottom is for what the review decides (user, 30/11)
                 if (ui is ScanUi.Review && !ui.songsOnly && canScanAgain) TipIcon(
