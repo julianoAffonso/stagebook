@@ -34,6 +34,34 @@ class MatchingRulesTest {
         assertFalse(SongMatch.sameArtistKey("bon jovi", "talk talk"))
     }
 
+    @Test fun `a guest written in the title doesn't make another song`() {
+        // the pair of 30/11: the singer's shared setlist didn't find the song the band leader already had
+        assertTrue(SongMatch.same("A Tal Canção Pra Lua", "Vitor Kley e Samuel Rosa", "A Tal Canção Pra Lua (part. Samuel Rosa)", "Vitor Kley"))
+        listOf("Song (feat. Someone)", "Song [ft. Someone]", "Song (Featuring Someone)", "Song (com Alguém)", "Song (with Someone)",
+            "Song (Participação Especial de Alguém)", "Song feat. Someone", "Song ft Someone", "Song part. Alguém").forEach {
+            assertEquals(it, "song", SongMatch.titleKey(it))
+        }
+    }
+
+    @Test fun `versions, parts and subtitles stay in the title`() {
+        assertEquals("song ao vivo", SongMatch.titleKey("Song (Ao Vivo)"))
+        assertEquals("song acustico", SongMatch.titleKey("Song (Acústico)"))
+        assertEquals("song part 2", SongMatch.titleKey("Song (Part 2)"))
+        assertEquals("song part 2", SongMatch.titleKey("Song Part 2"))
+        assertEquals("disco voador s o s", SongMatch.titleKey("Disco Voador (S.O.S)"))
+        assertEquals("comfortably numb", SongMatch.titleKey("Comfortably Numb"))   // "com" only counts inside brackets
+        assertEquals("feat someone", SongMatch.titleKey("(feat. Someone)"))   // nothing but the note: kept
+    }
+
+    @Test fun `the library index and the setlist matcher find the song without the guest`() {
+        val mine = br.app.stagebook.data.model.Song(id = "1", title = "A Tal Canção Pra Lua", author = "Vitor Kley e Samuel Rosa")
+        val index = SongMatch.Index(listOf(mine), { it.title }, { it.author })
+        assertEquals(mine, index.find("A Tal Canção Pra Lua (part. Samuel Rosa)", "Vitor Kley"))
+        val entry = QrPayload.Entry("A Tal Canção Pra Lua (part. Samuel Rosa)", "Vitor Kley")
+        assertEquals(mine, SetlistMatcher.matchExact(entry, listOf(mine)))
+        assertEquals(QrMatch.Found(mine), SetlistMatcher.match(entry, listOf(mine)))
+    }
+
     @Test fun `artists are compared without case or accents`() {
         assertTrue(SetlistMatcher.sameArtist("Djavan", "DJAVAN"))
         assertTrue(SetlistMatcher.sameArtist("Caetano Veloso", "caetano"))
