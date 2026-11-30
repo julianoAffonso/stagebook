@@ -1437,7 +1437,7 @@
     <string name="pdf_site_ask">Import “%1$s” as a song?</string>
     <string name="pdf_site_ask_yes">Import</string>
     <string name="pdf_site_not_pdf">This file is not a PDF. Only PDFs come in here.</string>
-    <string name="songs_filter">Show and sort</string>
+    <string name="songs_filter">Filter</string>
     <string name="songs_show">Show</string>
     <string name="songs_show_recent">Played in the last 30 days</string>
     <string name="songs_show_recent_short">Last 30 days</string>

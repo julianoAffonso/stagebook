@@ -26,7 +26,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Most and least played in the Songs list (user, 19/11): one field, "Show and sort", with Show, the tags and the
+ * Most and least played in the Songs list (user, 19/11): one field, "Filter", with Show, the tags and the
  * Order; by plays each row says how many times and when the last was, and the A to Z letters go.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -73,7 +73,7 @@ class SongsPlaysTest {
                 )
             }
         }
-        compose.onNodeWithText("Mostrar e ordenar").performClick()
+        compose.onNodeWithText("Filtro").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Mostrar").assertIsDisplayed()
         compose.onNodeWithText("Ordem").assertIsDisplayed()
@@ -87,7 +87,7 @@ class SongsPlaysTest {
 
     @Test fun `with no tags in the library the field is still there, for the plays and the order`() {
         compose.setContent { StagebookTheme { SongsScreen(SongsUiState(loading = false, songs = rows, total = 3), "", {}, {}, {}, {}) } }
-        compose.onNodeWithText("Mostrar e ordenar").assertIsDisplayed()
+        compose.onNodeWithText("Filtro").assertIsDisplayed()
     }
 
     // user, 19/11: combinations that meant nothing; never played songs all have zero plays
@@ -102,7 +102,7 @@ class SongsPlaysTest {
                 )
             }
         }
-        compose.onNodeWithText("Mostrar e ordenar").performClick()
+        compose.onNodeWithText("Filtro").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Nunca tocadas").performClick()
         compose.waitForIdle()
@@ -114,7 +114,7 @@ class SongsPlaysTest {
     // user, 19/11: how to close the filter wasn't clear, and a tap outside it closed the side menu too
     @Test fun `the close on the filter's first line closes it`() {
         compose.setContent { StagebookTheme { SongsScreen(SongsUiState(loading = false, songs = rows, total = 3), "", {}, {}, {}, {}) } }
-        compose.onNodeWithText("Mostrar e ordenar").performClick()
+        compose.onNodeWithText("Filtro").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Nunca tocadas").assertIsDisplayed()
         compose.onNodeWithContentDescription("Fechar").performClick()
@@ -129,7 +129,7 @@ class SongsPlaysTest {
                 StagebookTheme { SongsScreen(SongsUiState(loading = false, songs = rows, total = 3), "", {}, {}, {}, {}) }
             }
         }
-        compose.onNodeWithText("Mostrar e ordenar").performClick()
+        compose.onNodeWithText("Filtro").performClick()
         compose.waitForIdle()
         // what the side menu asks before closing (a tap on the dimmed stage, a swipe): kept open, the filter closes
         assertEquals(true, compose.runOnIdle { guard.asks?.invoke() })

@@ -1494,7 +1494,7 @@
     <string name="pdf_site_ask">Importar “%1$s” como música?</string>
     <string name="pdf_site_ask_yes">Importar</string>
     <string name="pdf_site_not_pdf">Este arquivo não é um PDF. Aqui só entram PDFs.</string>
-    <string name="songs_filter">Mostrar e ordenar</string>
+    <string name="songs_filter">Filtro</string>
     <string name="songs_show">Mostrar</string>
     <string name="songs_show_recent">Tocadas nos últimos 30 dias</string>
     <string name="songs_show_recent_short">Últimos 30 dias</string>

@@ -18,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The Songs list's "Show and sort" menu with many tags (user, 30/11): the order comes right after Show, not after all
+ * The Songs list's "Filter" menu with many tags (user, 30/11): the order comes right after Show, not after all
  * the tags, and the tags are chips side by side at the end, so the whole menu is in sight without scrolling.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -32,7 +32,7 @@ class SongsFilterMenuTest {
     private fun open(picked: Set<String> = emptySet()) {
         val state = SongsUiState(loading = false, songs = listOf(SongRowUi("1", "Hazard", "Richard Marx")), total = 1, tags = tags, chosenTags = picked)
         compose.setContent { StagebookTheme { SongsScreen(state, "", {}, {}, {}, {}, onTagsChange = { chosen = it }) } }
-        compose.onNodeWithText("Mostrar e ordenar").performClick()
+        compose.onNodeWithText("Filtro").performClick()
         compose.waitForIdle()
     }
 
