@@ -238,6 +238,7 @@ class WebEditorServer @Inject constructor(
             "plays" to R.plurals.songs_plays, "playedDays" to R.plurals.songs_played_days, "playedWeeks" to R.plurals.songs_played_weeks,
             "playedMonths" to R.plurals.songs_played_months,
             "historySummary" to R.plurals.history_summary, "historyDays" to R.plurals.history_days,
+            "reviewReady" to R.plurals.scan_ready, "reviewDecide" to R.plurals.scan_to_decide, "reviewMissing" to R.plurals.scan_missing_count,
         )
 
         /** Texts the page uses, by the name it knows them. */

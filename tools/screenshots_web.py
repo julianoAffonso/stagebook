@@ -45,7 +45,8 @@ def page_strings(lang):
     # plurals come as three texts (0, 1, other), as WebEditorServer.texts sends them; Portuguese counts 0 as "one"
     xml = LANGS[lang].read_text(encoding="utf-8")
     for name, res in (("songCount", "song_count"), ("breakCount", "break_count"), ("pdfFacts", "editor_pdf_facts"), ("plays", "songs_plays"),
-                      ("historySummary", "history_summary"), ("historyDays", "history_days")):
+                      ("historySummary", "history_summary"), ("historyDays", "history_days"),
+                      ("reviewReady", "scan_ready"), ("reviewDecide", "scan_to_decide"), ("reviewMissing", "scan_missing_count")):
         forms = dict(re.findall(r'<item quantity="(\w+)">(.*?)</item>', re.search(rf'<plurals name="{res}">(.*?)</plurals>', xml, re.S).group(1)))
         other = forms["other"]
         out[name + "0"] = forms["one"] if lang == "pt-BR" else other

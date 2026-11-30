@@ -173,6 +173,7 @@ fun SongEditorRoute(
         position = viewModel.position.collectAsStateWithLifecycle().value,
         onGo = viewModel::go,
         onSaveGo = viewModel::saveAndGo,
+        importStep = viewModel.importStep,
     )
 }
 
@@ -218,6 +219,7 @@ fun SongEditorScreen(
     position: EditorPosition? = null,   // where the song is in the list the editor came from; null = no previous/next
     onGo: (step: Int) -> Unit = {},   // previous (−1) or next (+1) without saving
     onSaveGo: (step: Int) -> Unit = {},   // save this song, then previous or next
+    importStep: br.app.stagebook.data.ImportQueue.State? = null,   // importing the songs a setlist was missing: this song's place in it
 ) {
     var midiOpen by rememberSaveable { mutableStateOf(false) }
     if (midiOpen) MidiDialog(uiState.midi, { onMidi(it); midiOpen = false }) { midiOpen = false }
@@ -392,8 +394,18 @@ fun SongEditorScreen(
                 if (!wide && position != null) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.m), horizontalArrangement = Arrangement.End) { EditorSteps(position, step) }
                 }
+                // importing the songs a setlist was missing: which one this is, and what saving does next
+                importStep?.let { q ->
+                    br.app.stagebook.ui.components.QueueStrip(q.setName, q.position, q.total, q.current?.title.orEmpty(), Modifier.padding(bottom = Spacing.s)) {
+                        Text(
+                            stringResource(if (q.position < q.total) R.string.queue_save_next else R.string.queue_save_last),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
                 // the import note (it used to be the header's subtitle)
-                val note = when (uiState.mode) {
+                // in the queue the strip above already says it
+                val note = if (importStep != null) null else when (uiState.mode) {
                     EditorMode.IMPORTED_NEW -> R.string.editor_imported_new
                     EditorMode.IMPORTED_UPDATE -> R.string.editor_imported_update
                     else -> null

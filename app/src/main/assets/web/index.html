@@ -123,8 +123,14 @@
   }
   ol.items li.srow { display: grid; padding-right: 4px; }
   /* the review's state and choice under the row */
-  .srow.num.withmore { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n ttl facts" "n art facts" "n more more"; align-items: start; padding: 8px 14px; row-gap: 2px; }
-  @container (max-width: 480px) { .srow.num.withmore { grid-template-areas: "n ttl ttl" "n art facts" "n more more"; } .srow.num.withmore .facts { justify-self: end; } }
+  .srow.num.withmore { grid-template-columns: 24px minmax(0, 1fr) auto auto; grid-template-areas: "n ttl facts ctl" "n art facts ctl" "n more more more"; align-items: start; padding: 8px 14px; row-gap: 2px; }
+  @container (max-width: 480px) { .srow.num.withmore { grid-template-areas: "n ttl ttl ctl" "n art facts ctl" "n more more more"; } .srow.num.withmore .facts { justify-self: end; } }
+  /* how a review row stands, as the app shows it: a mark at the row's end, in the colour of how sure it is */
+  .srow .state { width: 28px; justify-content: center; font-size: 16px; font-weight: 600; }
+  /* the review's counts; a tap shows only those rows, another tap all of them */
+  #review-sum { display: flex; flex-wrap: wrap; gap: 8px; }
+  #review-sum button { background: none; border: 1px solid var(--line); color: var(--text); padding: 4px 14px; font-size: 13px; }
+  #review-sum button[aria-pressed="true"] { background: var(--selected); border-color: transparent; }
   button:disabled { opacity: .4; cursor: default; }
   .review li { cursor: default !important; }
 </style>
@@ -289,6 +295,7 @@
           <div class="row"><div class="grow"><input id="words" placeholder="47-violao-lua"></div><button class="outline" id="words-go"></button></div>
           <div id="review" class="stack" hidden>
             <div><label for="review-name" data-t="setName"></label><input id="review-name"></div>
+            <div id="review-sum"></div>
             <ol class="items review" id="review-rows"></ol>
             <div class="actions"><span></span><button id="review-create"></button></div>
           </div>
@@ -1569,20 +1576,37 @@ function showReview(data, statusId) {
   $("review").hidden = false;
   $("review-name").value = data.name;
   $("review-name").parentElement.hidden = data.songsOnly;
+  // as the app's review: the state is a mark at the row's end, and only a song that asks for a choice says more under it
+  const marks = { have: ["✓", "ok", t.rowHave], came: ["⤓", "ok", t.rowCame], similar: ["▲", "warn", t.which], missing: ["✕", "error", t.rowMissing] };
+  const groupOf = (row) => row.status === "similar" ? "reviewDecide" : row.status === "missing" ? "reviewMissing" : "reviewReady";
   $("review-rows").replaceChildren(...data.rows.map((row, i) => {
-    const more = document.createElement("div"); more.className = "more";
-    const sub = document.createElement("div"); sub.className = "sub";
-    sub.textContent = { have: t.rowHave, came: t.rowCame, missing: t.rowMissing, similar: t.which }[row.status];
-    if (row.status === "came") sub.className = "sub ok";
-    if (row.status === "missing") sub.className = "sub error";
-    more.append(sub);
+    const [sign, tone, words] = marks[row.status];
+    const extra = document.createElement("span"); extra.className = "ctl state " + tone; extra.textContent = sign; extra.title = words; extra.setAttribute("aria-label", words);
+    let more = null;
     if (row.status === "similar") {
+      more = document.createElement("div"); more.className = "more";
+      const sub = document.createElement("div"); sub.className = "sub warn"; sub.textContent = words;
       const sel = document.createElement("select"); sel.dataset.row = i; sel.id = "choice-" + i;
       sel.append(new Option(t.leaveOut, ""), ...row.candidates.map((c) => new Option([c.title, c.author].filter(Boolean).join(" · "), c.id)));
-      more.append(sel);
+      more.append(sub, sel);
     }
-    return songRow(row, { n: i + 1, more });
+    const el = songRow(row, { n: i + 1, extra, more });
+    el.dataset.group = groupOf(row);
+    return el;
   }));
+  let only = null;
+  const filter = () => {
+    document.querySelectorAll("#review-rows li").forEach((li) => { li.hidden = only !== null && li.dataset.group !== only; });
+    document.querySelectorAll("#review-sum button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === only)));
+  };
+  $("review-sum").replaceChildren(...["reviewReady", "reviewDecide", "reviewMissing"].map((group) => {
+    const n = data.rows.filter((row) => groupOf(row) === group).length;
+    if (n === 0 && group !== "reviewReady") return null;
+    const b = document.createElement("button"); b.type = "button"; b.dataset.group = group; b.textContent = plural(t, group, n);
+    b.onclick = () => { only = only === group ? null : group; filter(); };
+    return b;
+  }).filter(Boolean));
+  filter();
   say(statusId, "");
 }
 $("words-go").onclick = async () => {
