@@ -280,9 +280,11 @@ fun SongsScreen(
                                 } } else null,
                                 // what the musician checks before the song, as on a setlist's rows (user, 13/11)
                                 trailing = { SongFacts(song.songKey, song.bpm, song.capo, song.hasTrack, hasPdf = song.hasPdf) },
-                                // animate only the removal on delete: enter and move animated dozens of rows on every
-                                // search letter
-                                modifier = Modifier.animateItem(fadeInSpec = null, placementSpec = null),
+                                // no item animation at all. The fade of a row leaving (meant for a deleted song) also ran for
+                                // every row a filter took out, and on the tablet some never finished: with "Never played"
+                                // chosen, the played songs stayed drawn under the rows that remained, not in the screen's
+                                // tree and not going away (user, 30/11). Without the modifier the list can't draw a row
+                                // that isn't in it. Enter and move had been off since the search
                                 // the compact row of the setlist's (user, 15/11: one pattern in the drawer)
                                 titleStyle = MaterialTheme.typography.titleMedium,
                                 dense = true,
