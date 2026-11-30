@@ -896,10 +896,6 @@
     <string name="scan_name_taken">There\'s already a setlist with this name</string>
     <string name="scan_name_taken_text">Swap the songs in \"%1$s\" for the received ones, or create another?</string>
     <string name="scan_replace">Replace</string>
-    <plurals name="scan_import_missing">
-        <item quantity="one">Import the missing one (%1$d)</item>
-        <item quantity="other">Import the missing ones (%1$d)</item>
-    </plurals>
     <plurals name="scan_ready">
         <item quantity="one">%1$d ready</item>
         <item quantity="other">%1$d ready</item>

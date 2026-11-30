@@ -73,11 +73,35 @@ fun MissingOptions(
             titles.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = Spacing.s),
         )
+        MissingWays(band, asking, internetFrom, canImport, onAskBand, onAskInternet, onImport)
+    }
+}
+
+/**
+ * The ways themselves, one row each with its icon and what it does: the same rows wherever songs are missing (the
+ * review of a received setlist, and "Missing on this device" of who follows the band).
+ */
+@Composable
+fun MissingWays(
+    band: Int,
+    asking: Boolean,
+    internetFrom: String?,
+    canImport: Boolean,
+    onAskBand: () -> Unit,
+    onAskInternet: () -> Unit,
+    onImport: () -> Unit,
+    modifier: Modifier = Modifier,
+    internetEnabled: Boolean = true,   // off while a request to the sender is on its way
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         if (band > 0) MissingRow(
             AppIcons.Group, if (asking) stringResource(R.string.scan_asking_band) else pluralStringResource(R.plurals.scan_ask_band, band, band),
             "", enabled = !asking, onClick = onAskBand,
         )
-        if (internetFrom != null) MissingRow(AppIcons.Public, stringResource(R.string.scan_ask_internet, internetFrom), stringResource(R.string.scan_ask_internet_detail), onClick = onAskInternet)
+        if (internetFrom != null) MissingRow(
+            AppIcons.Public, stringResource(R.string.scan_ask_internet, internetFrom), stringResource(R.string.scan_ask_internet_detail),
+            enabled = internetEnabled, onClick = onAskInternet,
+        )
         MissingRow(AppIcons.Download, stringResource(R.string.scan_import_sites), stringResource(R.string.scan_import_sites_detail), enabled = canImport, onClick = onImport)
     }
 }

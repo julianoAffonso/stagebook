@@ -930,11 +930,6 @@
     <string name="scan_name_taken">Já existe um setlist com esse nome</string>
     <string name="scan_name_taken_text">Trocar as músicas do setlist \"%1$s\" pelas recebidas, ou criar outro?</string>
     <string name="scan_replace">Substituir</string>
-    <plurals name="scan_import_missing">
-        <item quantity="one">Importar a que falta (%1$d)</item>
-        <item quantity="many">Importar as que faltam (%1$d)</item>
-        <item quantity="other">Importar as que faltam (%1$d)</item>
-    </plurals>
     <plurals name="scan_ready">
         <item quantity="one">%1$d pronta</item>
         <item quantity="many">%1$d prontas</item>
