@@ -2,6 +2,7 @@ package br.app.stagebook
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -44,11 +45,11 @@ class ReviewRowsTest {
     private var imported = 0
     private var askedBand = 0
 
-    private fun show(review: ScanUi.Review, band: Int = 0) = compose.setContent {
+    private fun show(review: ScanUi.Review, band: Int = 0, asking: Boolean = false) = compose.setContent {
         StagebookTheme {
             ScanSetlistScreen(
                 review, true, {}, {}, {}, { i, id -> chosen = i to id }, {}, { null }, {}, {}, canScanAgain = false,
-                onCreateAndImport = { imported++ }, band = band, onAskBand = { askedBand++ },
+                onCreateAndImport = { imported++ }, band = band, asking = asking, onAskBand = { askedBand++ },
             )
         }
     }
@@ -102,6 +103,14 @@ class ReviewRowsTest {
         compose.onNodeWithText("Importar dos sites", useUnmergedTree = true).performClick()
         assertEquals(1, imported)
         compose.onAllNodesWithText("Importar dos sites", useUnmergedTree = true).assertCountEquals(0)   // the sheet closed
+    }
+
+    @Test fun `while the band is being asked the button says so, and can't ask again`() {
+        // the sheet closes when the band is asked: without this the screen showed nothing until the answer (audit 30/11)
+        show(ScanUi.Review("Show", rows), band = 2, asking = true)
+        compose.onNodeWithText("Perguntando à banda…", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNode(androidx.compose.ui.test.hasText("Perguntando à banda…") and androidx.compose.ui.test.hasClickAction()).assertIsNotEnabled()
+        compose.onAllNodesWithText("Buscar a que falta (1)", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test fun `with every song in the library there is nothing to get`() {

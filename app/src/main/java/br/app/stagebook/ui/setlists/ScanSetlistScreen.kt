@@ -361,7 +361,9 @@ private fun Review(
         }
         // always in sight, whatever the list's length: how to get the missing ones, and the one thing the review is for
         Row(Modifier.fillMaxWidth().padding(vertical = Spacing.s), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            if (toImport > 0) ActionButton(pluralStringResource(R.plurals.scan_get_missing, toImport, toImport), { getting = true }, icon = AppIcons.Download, tone = ButtonTone.Tonal)
+            // the sheet closes when the band is asked: the wait is said here, where the answer will show
+            if (toImport > 0 && asking) ActionButton(stringResource(R.string.scan_asking_band), {}, icon = AppIcons.Group, tone = ButtonTone.Tonal, enabled = false)
+            else if (toImport > 0) ActionButton(pluralStringResource(R.plurals.scan_get_missing, toImport, toImport), { getting = true }, icon = AppIcons.Download, tone = ButtonTone.Tonal)
             else Spacer(Modifier)
             ActionButton(stringResource(R.string.scan_create), { go() }, icon = AppIcons.Check, enabled = ui.name.isNotBlank() && ready > 0)
         }
