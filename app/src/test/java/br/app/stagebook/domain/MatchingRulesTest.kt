@@ -37,8 +37,8 @@ class MatchingRulesTest {
     @Test fun `a guest written in the title doesn't make another song`() {
         // the pair of 30/11: the singer's shared setlist didn't find the song the band leader already had
         assertTrue(SongMatch.same("A Tal Canção Pra Lua", "Vitor Kley e Samuel Rosa", "A Tal Canção Pra Lua (part. Samuel Rosa)", "Vitor Kley"))
-        listOf("Song (feat. Someone)", "Song [ft. Someone]", "Song (Featuring Someone)", "Song (com Alguém)", "Song (with Someone)",
-            "Song (Participação Especial de Alguém)", "Song feat. Someone", "Song ft Someone", "Song part. Alguém").forEach {
+        listOf("Song (feat. Someone)", "Song [ft. Someone]", "Song (ft Someone)", "Song (Featuring Someone)",
+            "Song (Participação Especial de Alguém)", "Song feat. Someone", "Song ft. Someone", "Song part. Alguém").forEach {
             assertEquals(it, "song", SongMatch.titleKey(it))
         }
     }
@@ -51,6 +51,12 @@ class MatchingRulesTest {
         assertEquals("disco voador s o s", SongMatch.titleKey("Disco Voador (S.O.S)"))
         assertEquals("comfortably numb", SongMatch.titleKey("Comfortably Numb"))   // "com" only counts inside brackets
         assertEquals("feat someone", SongMatch.titleKey("(feat. Someone)"))   // nothing but the note: kept
+        // only what can't be anything but a guest goes (audit 30/11): outside brackets the dot is asked for, and "com"
+        // and "with" in brackets are as often part of the name
+        assertEquals("six ft under", SongMatch.titleKey("Six Ft Under"))
+        assertEquals("a feat of strength", SongMatch.titleKey("A Feat of Strength"))
+        assertEquals("amor com voce", SongMatch.titleKey("Amor (Com Você)"))
+        assertEquals("closer with you", SongMatch.titleKey("Closer (With You)"))
     }
 
     @Test fun `the library index and the setlist matcher find the song without the guest`() {

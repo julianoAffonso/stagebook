@@ -28,10 +28,12 @@ object SongMatch {
         }
     }
 
-    // "(part. Samuel Rosa)", "[feat. X]", "(com X)", "(with X)": the guest written inside the title
-    private val guestInBrackets = Regex("""\s*[(\[]\s*(?:part\.|partic\.|participa..o(?:\s+especial)?(?:\s+de)?|feat\.?|ft\.?|featuring|com|with)\s+[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
-    // the same without brackets, at the end: "Song feat. X". "part." needs its dot here: "Part 2" is another piece
-    private val guestAtEnd = Regex("""\s+(?:part\.|feat\.?|ft\.?|featuring)\s+\S.*$""", RegexOption.IGNORE_CASE)
+    // "(part. Samuel Rosa)", "[feat. X]", "(ft X)": the guest written inside the title. Not "(com X)" or "(with X)":
+    // those are as often part of the name ("Amor (Com Você)"), and two songs of one artist became the same (audit 30/11)
+    private val guestInBrackets = Regex("""\s*[(\[]\s*(?:part\.|partic\.|participa..o(?:\s+especial)?(?:\s+de)?|feat\.?|ft\.?|featuring)\s+[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
+    // the same without brackets, at the end: "Song feat. X". The dot is asked for here: "Part 2" is another piece, and
+    // "Six Ft Under" is a whole title
+    private val guestAtEnd = Regex("""\s+(?:part\.|feat\.|ft\.|featuring)\s+\S.*$""", RegexOption.IGNORE_CASE)
 
     /**
      * The title's key for "same song": [TextKey.of] without the guest some sites write in the title (user, 30/11: a
