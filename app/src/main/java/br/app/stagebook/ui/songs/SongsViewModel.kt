@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.flatMapLatest
 import br.app.stagebook.domain.SongGroups
 
 @Immutable
@@ -68,11 +69,11 @@ data class SongsUiState(
 )
 
 @Immutable
-data class SetPick(val id: String, val name: String)
+data class SetPick(val id: String, val name: String, val count: Int = 0, val date: String = "")   // how many songs and the show's day, as on its card
 
 /** Adding a selection to a setlist: added (how many, where) or over what the setlist's QR holds. */
 sealed interface AddResult {
-    data class Added(val count: Int, val set: String) : AddResult
+    data class Added(val count: Int, val set: String, val id: String = "") : AddResult   // id: the setlist, to open it
     data object Limit : AddResult
     data object Gone : AddResult   // the setlist was deleted meanwhile (on another screen, or by the band)
 }
@@ -95,6 +96,8 @@ class SongsViewModel @Inject constructor(
     private val bandTrust: BandTrust,
     private val bandInternet: BandInternet,
     private val pdfImporter: br.app.stagebook.data.PdfImporter,
+    // what was checked comes back when Android ends the app in the background and the person returns (audit 29/11)
+    private val saved: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle(),
 ) : ViewModel() {
     // the Share sheet's internet code and band send, shared with the setlist screen
     private val share = br.app.stagebook.ui.share.ShareSender(viewModelScope, repository, connectivity, bandLink, bandTrust, bandInternet)
@@ -131,6 +134,14 @@ class SongsViewModel @Inject constructor(
     val online: StateFlow<Boolean> = connectivity.online.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     val localNet: StateFlow<Boolean> = connectivity.localNet.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    /**
+     * The songs checked in the list, in the order they were checked, and the boxes turned on with none checked yet. Kept
+     * here, not in the screen: the list leaves the composition when the menu closes or another tab shows, and what was
+     * checked is a setlist half made (user, 29/11: the singer left the screen in a show and lost it all).
+     */
+    val selection = androidx.compose.runtime.mutableStateOf<List<String>>(saved.get<ArrayList<String>>(KEY_SELECTION).orEmpty())
+    val pickMode = androidx.compose.runtime.mutableStateOf(saved.get<Boolean>(KEY_PICK_MODE) == true)
+
     private val query = MutableStateFlow("")
     private val search = repository.songSearch
     private val chosenTags = MutableStateFlow(emptySet<String>())
@@ -146,7 +157,7 @@ class SongsViewModel @Inject constructor(
     private data class Filters(val tags: Set<String>, val show: br.app.stagebook.domain.PlayShow, val order: br.app.stagebook.domain.SongOrder, val day: String?)
     private val filters = combine(chosenTags, show, order, day, ::Filters)
     // the setlists for "Add to which setlist?": they change without the songs changing (audit 01/11)
-    private val setPicks = repository.library.map { l -> l.sets.map { SetPick(it.id, it.name) } }.distinctUntilChanged()
+    private val setPicks = repository.library.map { l -> l.sets.map { SetPick(it.id, it.name, it.items.size, it.date) } }.distinctUntilChanged()
 
     // key, tempo, capo and the index letter of every song, shared with the screen that picks songs for a setlist
     private val facts = RowFactsReader().of(repository.library.map { it.songs })
@@ -212,18 +223,41 @@ class SongsViewModel @Inject constructor(
 
     fun deleteMany(ids: List<String>) = repository.deleteSongs(ids)
 
+    init {
+        // written only when one of them changes: nothing runs while the list is left alone
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { selection.value }.collect { saved[KEY_SELECTION] = ArrayList(it) } }
+        viewModelScope.launch { androidx.compose.runtime.snapshotFlow { pickMode.value }.collect { saved[KEY_PICK_MODE] = it } }
+        // a song deleted elsewhere (the band, the computer) leaves the selection: the count and the numbers stay true.
+        // The library is only watched while something is checked: this view model lives as long as the app, and with
+        // nothing checked every zoom saved or play counted on stage built a set of all the songs for nothing (audit 29/11)
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        viewModelScope.launch {
+            androidx.compose.runtime.snapshotFlow { selection.value.isNotEmpty() }.distinctUntilChanged()
+                .flatMapLatest { some -> if (some) repository.library.map { l -> l.songs.mapTo(HashSet()) { it.id } }.distinctUntilChanged() else kotlinx.coroutines.flow.emptyFlow() }
+                .collect { known ->
+                    if (repository.loaded.value && selection.value.any { it !in known }) selection.value = selection.value.filter { it in known }
+                }
+        }
+    }
+
     /**
-     * Adds the selection to a setlist ([setId]), or to a new one named [newName] (empty = date and time, as on the
-     * Setlists tab). The ones already there stay where they are; it stops before going over what the QR can hold.
+     * Adds the selection to a setlist ([setId]), or to a new one named [newName] (empty = date and time) for the show
+     * day [date], as on the Setlists tab. The ones already there stay where they are; it stops before going over what the
+     * QR can hold.
      */
-    fun addToSetlist(ids: List<String>, setId: String?, newName: String): AddResult {
+    fun addToSetlist(ids: List<String>, setId: String?, newName: String, date: String = br.app.stagebook.data.model.Setlist.today()): AddResult {
         val lib = repository.library.value
         val name = newName.ifBlank { br.app.stagebook.data.model.Setlist.defaultName() }
         val set = (if (setId != null) lib.setlist(setId) ?: return AddResult.Gone else null) ?: br.app.stagebook.data.model.Setlist(name = name)
         val extra = ids.filterNot { it in set.items }
         if (!br.app.stagebook.domain.QrPayload.fits(set, lib, extraIds = extra)) return AddResult.Limit
-        val id = setId ?: repository.createSetlist(name)
+        val id = setId ?: repository.createSetlist(name, date)
         repository.addToSetlist(id, extra)
-        return AddResult.Added(extra.size, set.name)
+        return AddResult.Added(extra.size, set.name, id)
+    }
+
+    private companion object {
+        const val KEY_SELECTION = "selection"
+        const val KEY_PICK_MODE = "pickMode"
     }
 }

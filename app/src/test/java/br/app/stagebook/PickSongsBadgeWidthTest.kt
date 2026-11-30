@@ -26,11 +26,11 @@ class PickSongsBadgeWidthTest {
 
     @Test fun `a song already in the setlist has no phrase, and a long title stays inside its row`() {
         val title = "Faroeste Caboclo (ao vivo no Rock in Rio com a participação de todos os amigos)"
-        val state = PickSongsUiState(setName = "Show", rows = listOf(PickRowUi("1", title, "Legião Urbana", inSet = true, selected = false, songKey = "Em", bpm = 168, capo = 2, hasTrack = true)), selectedCount = 0)
+        val state = PickSongsUiState(setName = "Show", rows = listOf(PickRowUi("1", title, "Legião Urbana", inSet = true, selected = true, order = 1, songKey = "Em", bpm = 168, capo = 2, hasTrack = true)), selectedCount = 0)
         compose.setContent { StagebookTheme { PickSongsScreen(state, "", {}, {}, {}, {}) } }
         val row = compose.onNodeWithText(title).getUnclippedBoundsInRoot()
         val text = compose.onNodeWithText(title, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        compose.onAllNodesWithText("No setlist", useUnmergedTree = true).assertCountEquals(0)   // the ticked box and the faded row say it
+        compose.onAllNodesWithText("No setlist", useUnmergedTree = true).assertCountEquals(0)   // the ticked box says it
         assertTrue("the title is inside the row", text.right <= row.right && text.left >= row.left)
     }
 

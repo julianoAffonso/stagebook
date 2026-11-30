@@ -133,20 +133,23 @@ class ReviewBreaksTest {
         StagebookTheme { ScanSetlistScreen(review, true, {}, {}, {}, { _, _ -> }, {}, { null }, {}, {}, canScanAgain = false) }
     }
 
-    @Test fun `the review line says the breaks after the songs`() {
+    @Test fun `the summary says the breaks after the songs`() {
         show(ScanUi.Review("Show", listOf(row("A"), row("B"), row("C"), row("D"), row("E")), breaks = listOf(2, 4)))
-        compose.onNodeWithText("5 de 5 músicas entram no setlist · 2 intervalos").assertExists()
+        compose.onNodeWithText("5 prontas").assertExists()
+        compose.onNodeWithText("2 intervalos").assertExists()
     }
 
-    @Test fun `the line counts only the breaks that stay`() {
+    @Test fun `the summary counts only the breaks that stay`() {
         // A B | C D | E without E: one break left
         show(ScanUi.Review("Show", listOf(row("A"), row("B"), row("C"), row("D"), row("E", here = false)), breaks = listOf(2, 4)))
-        compose.onNodeWithText("4 de 5 músicas entram no setlist · 1 intervalo").assertExists()
+        compose.onNodeWithText("4 prontas").assertExists()
+        compose.onNodeWithText("1 falta").assertExists()
+        compose.onNodeWithText("1 intervalo").assertExists()
     }
 
-    @Test fun `without breaks the line says only the songs`() {
+    @Test fun `without breaks the summary says only the songs`() {
         show(ScanUi.Review("Show", listOf(row("A"), row("B"))))
-        compose.onNodeWithText("2 de 2 músicas entram no setlist").assertExists()
+        compose.onNodeWithText("2 prontas").assertExists()
         compose.onAllNodesWithText("intervalo", substring = true).assertCountEquals(0)
     }
 }

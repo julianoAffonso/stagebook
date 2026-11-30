@@ -75,6 +75,7 @@ fun SongsRoute(
     onSync: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val drawer = br.app.stagebook.ui.drawer.LocalDrawer.current
     val editorQueue = br.app.stagebook.data.LocalEditorQueue.current
     val online by viewModel.online.collectAsStateWithLifecycle()
     val localNet by viewModel.localNet.collectAsStateWithLifecycle()
@@ -131,7 +132,11 @@ fun SongsRoute(
         tagsOf = viewModel::tagsOf,
         onDeleteMany = viewModel::deleteMany,
         onAddToSetlist = viewModel::addToSetlist,
+        // the setlist the songs went into opens on the Setlists tab, being edited: the same place a setlist made there ends in
+        onOpenSetlist = { id -> drawer?.editSetlist?.invoke(id) },
         pdfSizesOf = viewModel::pdfSizesOf,
+        selectionState = viewModel.selection,
+        pickModeState = viewModel.pickMode,
     )
 }
 
@@ -170,11 +175,15 @@ fun SongsScreen(
     // the tags of every chosen song, the ones the search hides included
     tagsOf: (ids: List<String>) -> List<List<String>> = { ids -> uiState.songs.filter { it.id in ids }.map { it.tags } },
     onDeleteMany: (List<String>) -> Unit = {},
-    onAddToSetlist: (ids: List<String>, setId: String?, newName: String) -> AddResult = { _, _, _ -> AddResult.Limit },
+    onAddToSetlist: (ids: List<String>, setId: String?, newName: String, date: String) -> AddResult = { _, _, _, _ -> AddResult.Limit },
+    onOpenSetlist: (setId: String) -> Unit = {},   // the setlist the checked songs went into, to go on with it
     pdfSizesOf: (List<String>) -> List<Long> = { emptyList() },   // the PDFs the chosen songs would carry: the internet says if they fit
     onImportPdfs: (() -> Unit)? = null,   // "Import PDFs" in the + menu
     onImportPdfSites: (() -> Unit)? = null,   // "PDFs from sites" in the + menu
     indexPinned: Boolean = false,   // screenshots and tests: the A to Z index shows without a scroll
+    // the checked songs and the boxes, held by the caller so they outlive this screen (null: kept here, tests and previews)
+    selectionState: androidx.compose.runtime.MutableState<List<String>>? = null,
+    pickModeState: androidx.compose.runtime.MutableState<Boolean>? = null,
 ) {
     var deletingMany by remember { mutableStateOf(false) }
     var addingToSet by remember { mutableStateOf(false) }
@@ -190,12 +199,17 @@ fun SongsScreen(
     val filtering = query.isNotBlank() || uiState.chosenTags.isNotEmpty() || uiState.show != br.app.stagebook.domain.PlayShow.ALL
     // tags of these songs (one from the ⋮, or the selection)
     var tagging by remember { mutableStateOf<List<String>?>(null) }
-    // selection to share several: holding a song (or ⋮ → Share) starts it; back or ✕ ends it
-    val selection = br.app.stagebook.ui.components.rememberSelection(initialSelection)
+    // selection to share several or to make a setlist: holding a song starts it and only the ✕ ends it. Back, another
+    // tab and the menu closing keep it (user, 29/11)
+    val selection = if (selectionState != null) remember(selectionState) { br.app.stagebook.ui.components.Selection(selectionState) }
+        else br.app.stagebook.ui.components.rememberSelection(initialSelection, backClears = false)
     var selected by selection.state
+    // the place each checked song has: the order they go into a setlist
+    val places = remember(selected) { HashMap<String, Int>(selected.size * 2).also { m -> selected.forEachIndexed { i, id -> m[id] = i + 1 } } }
     var sharing by rememberSaveable { mutableStateOf(false) }
     // the boxes also come on by the checklist button at the bottom, with nothing chosen yet (SongbookPro's way)
-    var pickMode by rememberSaveable { mutableStateOf(false) }
+    val pickState = pickModeState ?: rememberSaveable { mutableStateOf(false) }
+    var pickMode by pickState
     androidx.activity.compose.BackHandler(enabled = pickMode && !selection.active) { pickMode = false }
     val selecting = selection.active || pickMode
     val toggle = selection::toggle
@@ -256,12 +270,21 @@ fun SongsScreen(
                                 subtitle = song.subtitle,
                                 onClick = { if (selecting) toggle(song.id) else onOpen(song.id) },
                                 onLongClick = { toggle(song.id) },
-                                leading = if (selecting) { { Checkbox(song.id in selected, { toggle(song.id) }) } } else null,
+                                // the box and, once checked, its place in the order (the same as picking songs inside a setlist)
+                                leading = if (selecting) { {
+                                    val place = places[song.id]
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(place != null, { toggle(song.id) })
+                                        if (place != null) br.app.stagebook.ui.components.NumberBadge(place, compact = true)
+                                    }
+                                } } else null,
                                 // what the musician checks before the song, as on a setlist's rows (user, 13/11)
                                 trailing = { SongFacts(song.songKey, song.bpm, song.capo, song.hasTrack, hasPdf = song.hasPdf) },
-                                // animate only the removal on delete: enter and move animated dozens of rows on every
-                                // search letter
-                                modifier = Modifier.animateItem(fadeInSpec = null, placementSpec = null),
+                                // no item animation at all. The fade of a row leaving (meant for a deleted song) also ran for
+                                // every row a filter took out, and on the tablet some never finished: with "Never played"
+                                // chosen, the played songs stayed drawn under the rows that remained, not in the screen's
+                                // tree and not going away (user, 30/11). Without the modifier the list can't draw a row
+                                // that isn't in it. Enter and move had been off since the search
                                 // the compact row of the setlist's (user, 15/11: one pattern in the drawer)
                                 titleStyle = MaterialTheme.typography.titleMedium,
                                 dense = true,
@@ -356,48 +379,30 @@ fun SongsScreen(
     }
     // what adding the chosen songs to a setlist ended in, said the same way from both windows
     fun added(r: AddResult) = when (r) {
-        is AddResult.Added -> { message.show(addedMessage(r)); selected = emptyList() }
+        is AddResult.Added -> { message.show(addedMessage(r)); selected = emptyList(); pickMode = false; if (r.id.isNotEmpty()) onOpenSetlist(r.id) else Unit }
         AddResult.Limit -> limit = true
         AddResult.Gone -> message.show(res.getString(R.string.songs_set_gone))
     }
     if (addingToSet) {
-        SetPickDialog(uiState.sets, onPick = { id ->
+        SetPickSheet(uiState.sets, onPick = { id ->
             addingToSet = false
             if (id == null) naming = true
-            else added(onAddToSetlist(selected, id, ""))
+            else added(onAddToSetlist(selected, id, "", ""))
         }, onDismiss = { addingToSet = false })
     }
     if (naming) {
-        br.app.stagebook.ui.components.TextInputDialog(
+        // the Setlists tab's own "New setlist" window, name and show day (user, 29/11: one way to make a setlist)
+        br.app.stagebook.ui.setlists.SetlistEditDialog(
             title = stringResource(R.string.sets_new),
-            initial = "",
-            placeholder = stringResource(R.string.sets_name_hint),
-            onConfirm = { name ->
-                added(onAddToSetlist(selected, null, name))
-            },
+            name = "",
+            date = br.app.stagebook.data.model.Setlist.today(),
+            namePlaceholder = stringResource(R.string.sets_name_hint),
+            onConfirm = { name, date -> added(onAddToSetlist(selected, null, name, date)) },
             onDismiss = { naming = false },
         )
     }
     // several songs at once: the setlist may still have room, only not for all of them (device test B-11)
     if (limit) InfoDialog(stringResource(R.string.qr_limit_batch_title), stringResource(R.string.qr_limit_batch), { limit = false })
-}
-
-/** Which setlist the selection goes into, or a new one. */
-@Composable
-private fun SetPickDialog(sets: List<SetPick>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
-    br.app.stagebook.ui.components.FollowBusyWhile()
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.songs_add_to_set_title)) },
-        text = {
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                SongListItem(title = stringResource(R.string.sets_new), subtitle = "", onClick = { onPick(null) }, leading = { Icon(AppIcons.Add, null, tint = MaterialTheme.colorScheme.primary) })
-                sets.forEach { s -> SongListItem(title = s.name, subtitle = "", onClick = { onPick(s.id) }) }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
 }
 
 // a header's key can't be a song's id

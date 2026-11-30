@@ -87,7 +87,7 @@ class ConductLacksRowsTest {
         // the online request closes the window (its notice shows whole): opened again for the import
         compose.onAllNodesWithText("Faltam neste aparelho").assertCountEquals(0)
         compose.onNodeWithText("Ver o que falta aqui").performClick()
-        compose.onNodeWithText("Importar as que faltam (3)").performClick()
+        compose.onNodeWithText("Importar dos sites").performClick()
         assertEquals(listOf(1, 1, 1), listOf(band, internet, import))
     }
 
@@ -148,7 +148,7 @@ class ConductLacksRowsTest {
         compose.onNodeWithText("Ver o que falta aqui").performClick()
         compose.onAllNodesWithText("Pedir à banda", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("pela internet", substring = true).assertCountEquals(0)
-        compose.onNodeWithText("Importar as que faltam (3)").assertIsDisplayed()
+        compose.onNodeWithText("Importar dos sites").assertIsDisplayed()
     }
 
     @Test fun `a song that is not here shows Ask even while the strip waits, and not Go`() {

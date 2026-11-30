@@ -75,4 +75,55 @@ class SongsSetPickTest {
             Dispatchers.resetMain()
         }
     }
+
+    @Test fun `a checked song deleted elsewhere leaves the selection, and the others keep their order`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            val repo = testRepo()
+            val ids = listOf("Uma", "Duas", "Três").map { repo.saveSong(Song(title = it, author = "Banda", text = "letra")) }
+            val vm = viewModel(repo)
+            vm.selection.value = listOf(ids[2], ids[0], ids[1])
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            repo.deleteSongs(listOf(ids[0]))
+            awaitTrue { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); vm.selection.value == listOf(ids[2], ids[1]) }
+            // nothing checked: a change to the library is not looked at, and checking again looks again
+            vm.selection.value = emptyList()
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            repo.deleteSongs(listOf(ids[1]))
+            vm.selection.value = listOf(ids[1], ids[2])
+            awaitTrue { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); vm.selection.value == listOf(ids[2]) }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun `what was checked comes back, in its order, when the app was ended in the background`() = runBlocking {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            val repo = testRepo()
+            val ids = listOf("Uma", "Duas").map { repo.saveSong(Song(title = it, author = "Banda", text = "letra")) }
+            val kept = androidx.lifecycle.SavedStateHandle()   // what Android keeps of the screen
+            val first = viewModel(repo, kept)
+            first.selection.value = listOf(ids[1], ids[0])
+            first.pickMode.value = true
+            awaitTrue { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); kept.get<ArrayList<String>>("selection") == arrayListOf(ids[1], ids[0]) && kept.get<Boolean>("pickMode") == true }
+            val back = viewModel(repo, androidx.lifecycle.SavedStateHandle(kept.keys().associateWith { kept.get<Any>(it) }))
+            assertEquals(listOf(ids[1], ids[0]), back.selection.value)
+            assertEquals(true, back.pickMode.value)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    private fun viewModel(repo: br.app.stagebook.data.LibraryRepository, saved: androidx.lifecycle.SavedStateHandle = androidx.lifecycle.SavedStateHandle()): SongsViewModel {
+        val identity = br.app.stagebook.data.DeviceIdentity(context)
+        val link = testLink(repo = repo, identity = identity)
+        val cloud = br.app.stagebook.data.SetlistCloud(repo, identity)
+        return SongsViewModel(
+            repo, br.app.stagebook.data.Connectivity(context), cloud, link, br.app.stagebook.data.BandTrust(context),
+            BandInternet(context, cloud, br.app.stagebook.data.BandTrust(context), identity, br.app.stagebook.data.BandInbox(context), br.app.stagebook.data.Connectivity(context), link),
+            br.app.stagebook.data.PdfImporter(repo, br.app.stagebook.data.PdfStore(context), br.app.stagebook.data.PdfInspector()),
+            saved,
+        )
+    }
 }

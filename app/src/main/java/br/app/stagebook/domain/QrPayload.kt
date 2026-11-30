@@ -53,7 +53,7 @@ object QrPayload {
     fun text(set: Setlist, library: Library, name: String = set.name, extra: List<Entry> = emptyList()): String {
         val repeated = repeatedTitles(library)
         val songs = entries(set, library) + extra
-        val lines = songs.map { if (it.artist.isEmpty() || TextKey.of(it.title) !in repeated) it.title else it.title + "\t" + it.artist }
+        val lines = songs.map { if (it.artist.isEmpty() || SongMatch.titleKey(it.title) !in repeated) it.title else it.title + "\t" + it.artist }
         return (listOf(HEADER, songs.size.toString(), clean(name)) + lines).joinToString("\n")
     }
 

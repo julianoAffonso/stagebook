@@ -68,7 +68,8 @@ class PickSongsRowsTest {
                 val second = rows.first { it.title == "Segunda" }
                 assertEquals(listOf("Trio Imaginário", "G", 0, 0, false), listOf(second.subtitle, second.songKey, second.bpm, second.capo, second.hasTrack))
                 val third = rows.first { it.title == "Terceira" }
-                assertEquals(listOf("", "", true, false), listOf(third.subtitle, third.songKey, third.inSet, third.selected))
+                // already in the setlist: ticked, with the place it has
+                assertEquals(listOf("", "", true, true, 1), listOf(third.subtitle, third.songKey, third.inSet, third.selected, third.order))
 
                 // a key written later reaches the row
                 repo.updateSong(ids[1]) { it.copy(text = "{key: A}\nlinha") }
@@ -78,12 +79,12 @@ class PickSongsRowsTest {
                 assertEquals(true, vm.toggle(ids[1]))
                 assertEquals(true, vm.toggle(ids[0]))
                 val picked = state { it.selectedCount == 2 }
-                assertEquals(listOf("Primeira", "Segunda"), picked.rows.filter { it.selected }.map { it.title }.sorted())
+                assertEquals(listOf("Primeira", "Segunda"), picked.rows.filter { it.selected && !it.inSet }.map { it.title }.sorted())
                 // the numbers go on from the songs the setlist already has (one): the first chosen is the 2nd, the next the 3rd
                 assertEquals(1, picked.inSetCount)
                 assertEquals(2, picked.rows.first { it.title == "Segunda" }.order)
                 assertEquals(3, picked.rows.first { it.title == "Primeira" }.order)
-                assertEquals(0, picked.rows.first { it.title == "Terceira" }.order)
+                assertEquals(1, picked.rows.first { it.title == "Terceira" }.order)   // the one it had keeps its place
                 vm.confirm()
                 assertEquals(listOf(ids[2], ids[1], ids[0]), repo.library.value.setlist(set)!!.items)
                 job.cancel()
@@ -91,6 +92,79 @@ class PickSongsRowsTest {
         } finally {
             Dispatchers.resetMain()
         }
+    }
+
+    @Test fun `a song the setlist has can be unchecked here, and the check takes it out and adds the others in one go`() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            runBlocking {
+                val repo = testRepo()
+                val ids = listOf(Song(title = "A", text = "linha"), Song(title = "B", text = "linha"), Song(title = "C", text = "linha"), Song(title = "D", text = "linha")).map(repo::saveSong)
+                val set = repo.createSetlist("Show").also { repo.addToSetlist(it, listOf(ids[0], ids[1], ids[2])) }
+                repo.addBreak(set)
+                val vm = PickSongsViewModel(repo, SavedStateHandle(mapOf("setId" to set)))
+                val job = CoroutineScope(Dispatchers.Main).launch { vm.uiState.collect {} }
+                suspend fun state(ready: (PickSongsUiState) -> Boolean) = withTimeout(TEST_WAIT_MS) { vm.uiState.first(ready) }
+                val start = state { it.rows.size == 4 }
+                assertEquals(listOf(1, 2, 3, 0), listOf("A", "B", "C", "D").map { t -> start.rows.first { it.title == t }.order })
+                assertEquals(false, start.changed)
+
+                vm.toggle(ids[1])   // B leaves
+                vm.toggle(ids[3])   // D goes in
+                val after = state { it.removedCount == 1 && it.selectedCount == 1 }
+                // the places close up: C is the 2nd now, D the 3rd, and B has none
+                assertEquals(listOf(1, 0, 2, 3), listOf("A", "B", "C", "D").map { t -> after.rows.first { it.title == t }.order })
+                assertEquals(false, after.rows.first { it.title == "B" }.selected)
+                assertEquals(2, after.inSetCount)
+                assertEquals(true, after.changed)
+                assertEquals(listOf(ids[0], ids[1], ids[2]), repo.library.value.setlist(set)!!.items)   // nothing saved before the check
+
+                vm.toggle(ids[1]); vm.toggle(ids[1])   // checked again and unchecked again: still one song out
+                vm.confirm()
+                assertEquals(listOf(ids[0], ids[2], ids[3]), repo.library.value.setlist(set)!!.items)
+                assertEquals(false, state { !it.changed && it.inSetCount == 3 }.changed)
+                job.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun `an uncheck is forgotten when the song leaves the setlist elsewhere, so it does not take the song out again later`() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        try {
+            runBlocking {
+                val repo = testRepo()
+                val ids = listOf(Song(title = "A", text = "linha"), Song(title = "B", text = "linha"), Song(title = "C", text = "linha")).map(repo::saveSong)
+                val set = repo.createSetlist("Show").also { repo.addToSetlist(it, listOf(ids[0], ids[1])) }
+                val vm = PickSongsViewModel(repo, SavedStateHandle(mapOf("setId" to set)))
+                val job = CoroutineScope(Dispatchers.Main).launch { vm.uiState.collect {} }
+                suspend fun state(ready: (PickSongsUiState) -> Boolean) = withTimeout(TEST_WAIT_MS) { vm.uiState.first(ready) }
+                vm.toggle(ids[1])   // B unchecked here
+                vm.toggle(ids[2])   // C checked here
+                state { it.removedCount == 1 && it.selectedCount == 1 }
+                // someone else (the band, the computer) takes B out and puts C in, then puts B back
+                repo.setSetlistItems(set, listOf(ids[0], ids[2]))
+                state { !it.changed }
+                repo.setSetlistItems(set, listOf(ids[0], ids[2], ids[1]))
+                state { it.inSetCount == 3 }
+                vm.confirmPending()   // leaving the screen: nothing of the old checks is applied
+                assertEquals(listOf(ids[0], ids[2], ids[1]), repo.library.value.setlist(set)!!.items)
+                job.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun `a song already in the setlist is a row that can be tapped, ticked and not faded`() {
+        var tapped = ""
+        val rows = listOf(PickRowUi("1", "Primeira", "A", inSet = true, selected = true, order = 1), PickRowUi("2", "Segunda", "B", inSet = true, selected = false))
+        compose.setContent { StagebookTheme { PickSongsScreen(PickSongsUiState(setName = "Show", rows = rows, inSetCount = 1, removedCount = 1), "", {}, { tapped = it }, {}, {}) } }
+        compose.onNodeWithText("Primeira").performClick()
+        assertEquals("1", tapped)
+        // one song unchecked: the check at the top is on and saves
+        compose.onNodeWithContentDescription("Salvar", useUnmergedTree = true).assertExists()
     }
 
     @Test fun `leaving with songs checked and not confirmed adds them in the order checked, once`() {
@@ -251,7 +325,7 @@ class PickSongsRowsTest {
         compose.onNodeWithText("capo 2", useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Backing track", useUnmergedTree = true).assertCountEquals(2)   // the in-setlist row has one too
         compose.onAllNodesWithText("19", substring = true, useUnmergedTree = true).assertCountEquals(0)
-        // a song already in the setlist keeps its artist, key, tempo, capo and mark and can't be checked; no phrase (user, 15/11)
+        // a song already in the setlist keeps its artist, key, tempo, capo and mark; no phrase (user, 15/11)
         compose.onAllNodesWithText("No setlist", useUnmergedTree = true).assertCountEquals(0)
         compose.onAllNodesWithText("Já está no setlist", useUnmergedTree = true).assertCountEquals(0)
         compose.onNodeWithText("Cássia Eller", useUnmergedTree = true).assertIsDisplayed()
@@ -260,9 +334,9 @@ class PickSongsRowsTest {
         compose.onNodeWithText("capo 1", useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Backing track", useUnmergedTree = true).assertCountEquals(2)
         compose.onNodeWithText("Já escolhida", useUnmergedTree = true).performClick()
-        assertEquals(emptyList<String>(), toggled)
+        assertEquals(listOf("3"), toggled)   // a tap unchecks it (user, 29/11)
         compose.onNodeWithText("Só o tom", useUnmergedTree = true).performClick()
-        assertEquals(listOf("2"), toggled)
+        assertEquals(listOf("3", "2"), toggled)
         compose.onNodeWithContentDescription("Adicionar (1)", useUnmergedTree = true).performClick()
         assertEquals(1, confirmed)
     }

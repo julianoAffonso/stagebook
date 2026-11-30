@@ -2,8 +2,8 @@ package br.app.stagebook
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import br.app.stagebook.ui.setlists.ScanSetlistScreen
 import br.app.stagebook.ui.setlists.ScanUi
 import br.app.stagebook.ui.theme.StagebookTheme
@@ -30,11 +30,11 @@ class ScanAgainTest {
 
     @Test fun `a QR can be read again`() {
         review(canScanAgain = true)
-        compose.onNodeWithText("Ler de novo").assertExists()
+        compose.onNodeWithContentDescription("Ler de novo").assertExists()   // an icon by the title since 30/11
     }
 
     @Test fun `what came from the band can't`() {
         review(canScanAgain = false)
-        compose.onAllNodesWithText("Ler de novo").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Ler de novo").assertCountEquals(0)
     }
 }

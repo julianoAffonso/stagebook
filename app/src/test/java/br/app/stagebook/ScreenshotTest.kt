@@ -375,14 +375,6 @@ class ScreenshotTest {
         )
     })
 
-    @Test fun setlistJourney6FromSongs() = journey("jornada_setlist_6_das_musicas", {
-        DrawerShot(HomeTab.SONGS) {
-            SongsScreen(songs.copy(sets = listOf(br.app.stagebook.ui.songs.SetPick("1", s("Show de sábado")), br.app.stagebook.ui.songs.SetPick("3", s("Casamento")))), "", {}, {}, {}, {}, it, initialSelection = listOf("2", "3"))
-        }
-    }) {
-        compose.onNodeWithContentDescription(str(R.string.songs_add_to_set)).performClick()
-    }
-
     // importer: the web page stays blank in the test (WebView without network); checks the top bar and the button
     @Test fun importTablet() = shoot("tablet_10_importar") { ImportScreen(ImportUiState(), "Hazard", {}, {}, {}) }
 
@@ -955,8 +947,8 @@ class ScreenshotTest {
                 setName = s("Show de sábado"),
                 rows = songs.songs.map {
                     br.app.stagebook.ui.setlists.PickRowUi(
-                        it.id, it.title, it.subtitle, inSet = it.id == "1", selected = it.id == "2" || it.id == "3",
-                        songKey = it.songKey, bpm = it.bpm, capo = it.capo, hasTrack = it.hasTrack, order = when (it.id) { "2" -> 2; "3" -> 3; else -> 0 },
+                        it.id, it.title, it.subtitle, inSet = it.id == "1", selected = it.id == "1" || it.id == "2" || it.id == "3",
+                        songKey = it.songKey, bpm = it.bpm, capo = it.capo, hasTrack = it.hasTrack, order = when (it.id) { "1" -> 1; "2" -> 2; "3" -> 3; else -> 0 },
                     )
                 },
                 selectedCount = 2,
@@ -1734,16 +1726,36 @@ class ScreenshotTest {
 
     // queue: importing the missing ones for the setlist, searching the 1st site in the list (on Google, limited to the
     // site)
+    private val importQueueSample get() = br.app.stagebook.data.ImportQueue.State(
+        "x", s("Show de sábado"), listOf("1", null, "4", null),
+        listOf(br.app.stagebook.data.ImportQueue.Item(s("Música que não tenho"), "", 1), br.app.stagebook.data.ImportQueue.Item(s("Outra que falta"), "", 3)), 3,
+    )
+
     @Test @Config(qualifiers = PHONE)
-    fun importQueuePhone() = shoot("jornada_qr_4_importar_fila") {
-        ImportScreen(
-            ImportUiState(), "", {}, {}, {},
-            queue = br.app.stagebook.data.ImportQueue.State(
-                "x", s("Show de sábado"), listOf("1", null, "4", null),
-                listOf(br.app.stagebook.data.ImportQueue.Item(s("Música que não tenho"), "", 1), br.app.stagebook.data.ImportQueue.Item(s("Outra que falta"), "", 3)), 3,
-            ),
-            queueSite = { "Cifra Club" },
-        )
+    fun importQueuePhone() = shoot("jornada_qr_4_importar_fila") { ImportScreen(ImportUiState(), "", {}, {}, {}, queue = importQueueSample, queueSite = { "Cifra Club" }) }
+
+    @Test fun importQueueTablet() = shoot("jornada_qr_4_importar_fila_tablet") { ImportScreen(ImportUiState(), "", {}, {}, {}, queue = importQueueSample, queueSite = { "Cifra Club" }) }
+
+    // queue: the song that came from the site, in the editor, with its place in the queue and what saving does next
+    @Composable
+    private fun ImportQueueEditor() = SongEditorScreen(
+        SongEditorUiState(false, EditorMode.IMPORTED_NEW, s("Música que não tenho"), s("Banda D"), "", chordSong), {}, {}, {}, {}, {}, {}, {}, cursor = 0,
+        importStep = importQueueSample,
+    )
+
+    @Test @Config(qualifiers = PHONE)
+    fun importQueueEditorPhone() = shoot("jornada_qr_5_importar_fila_editor") { ImportQueueEditor() }
+
+    @Test fun importQueueEditorTablet() = shoot("jornada_qr_5_importar_fila_editor_tablet") { ImportQueueEditor() }
+
+    // which setlist the checked songs go into: the sheet's content, as Share's
+    private val setPicks get() = listOf(br.app.stagebook.ui.songs.SetPick("1", s("Show de sábado"), 12, "2026-11-28"), br.app.stagebook.ui.songs.SetPick("3", s("Casamento"), 20, "2026-12-05"))
+
+    @Test @Config(qualifiers = PHONE)
+    fun setPickSheetPhone() = shoot("jornada_setlist_6_das_musicas") { br.app.stagebook.ui.songs.SetPickOptions(setPicks, {}) }
+
+    @Test fun setPickSheetTablet() = shoot("jornada_setlist_6_das_musicas_tablet") {
+        androidx.compose.foundation.layout.Column(Modifier.width(640.dp)) { br.app.stagebook.ui.songs.SetPickOptions(setPicks, {}) }
     }
 
     // ---- share: the sheet (with and without internet) and the ready code ----
@@ -2009,6 +2021,23 @@ class ScreenshotTest {
         )
     }
 
+    // leaving the review without creating: the app asks first
+    private fun scanLeave(name: String) {
+        compose.setContent {
+            StagebookTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    br.app.stagebook.ui.setlists.ScanSetlistScreen(scanReview, true, {}, {}, {}, { _, _ -> }, {}, { null }, {}, {})
+                }
+            }
+        }
+        compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(str(R.string.action_back)))[0].performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$SHOTS_DIR/$name.png")
+    }
+
+    @Test @Config(qualifiers = PHONE) fun scanLeavePhone() = scanLeave("jornada_conferencia_sair")
+    @Test fun scanLeaveTablet() = scanLeave("jornada_conferencia_sair_tablet")
+
     @Test @Config(qualifiers = PHONE)
     fun scanCreateWarningPhone() {
         compose.setContent {
@@ -2046,11 +2075,13 @@ class ScreenshotTest {
     // a song is missing: the three ways to get it, in the order they're offered
     @Test @Config(qualifiers = PHONE)
     fun scanMissingOptionsPhone() = shoot("jornada_qr_4_faltam") {
-        br.app.stagebook.ui.setlists.ScanSetlistScreen(scanReview, true, {}, {}, {}, { _, _ -> }, {}, { null }, {}, {}, fromName = "Ana", band = 2, internetFrom = "Ana")
+        br.app.stagebook.ui.setlists.MissingOptions(listOf(s("Música que não tenho")), band = 2, asking = false, internetFrom = "Ana", canImport = true, {}, {}, {})
     }
 
     @Test fun scanMissingOptionsTablet() = shoot("jornada_qr_5_faltam_tablet") {
-        br.app.stagebook.ui.setlists.ScanSetlistScreen(scanReview, true, {}, {}, {}, { _, _ -> }, {}, { null }, {}, {}, fromName = "Ana", band = 2, internetFrom = "Ana")
+        androidx.compose.foundation.layout.Column(Modifier.width(640.dp)) {
+            br.app.stagebook.ui.setlists.MissingOptions(listOf(s("Música que não tenho")), band = 2, asking = false, internetFrom = "Ana", canImport = true, {}, {}, {})
+        }
     }
 
     @Test fun scanReviewTablet() = shoot("jornada_qr_3_conferir_tablet") {
@@ -2211,7 +2242,11 @@ class ScreenshotTest {
     }
 
     // the tag filter open: several ticked at once, and with large system text (user, 01/11)
-    private val tagged = songs.copy(tags = listOf(s("Abertura de show"), s("Internacional"), s("Lenta"), s("Nacional"), s("Rock anos 80")), chosenTags = setOf(s("Nacional"), s("Rock anos 80")))
+    // a dozen and a half, as a real library has: side by side they still fit the menu without scrolling (user, 30/11)
+    private val tagged = songs.copy(
+        tags = listOf("60", "70", "80", "90", "2000", s("Abertura de show"), s("Balada"), "Blues", "Classic", "Grunge", s("Infantil"), s("Internacional"), s("Lenta"), s("Nacional"), "Pop", "Rock", s("Rock anos 80")),
+        chosenTags = setOf(s("Nacional"), s("Rock anos 80")),
+    )
 
     private fun tagFilterOpen(name: String, fontScale: Float) {
         compose.setContent {

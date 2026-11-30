@@ -269,7 +269,7 @@ class SongsIndexTest {
         show(long)
         compose.onNodeWithText("A canção 1").performTouchInput { longClick() }
         compose.waitForIdle()
-        compose.onNodeWithText("1").assertExists()
+        compose.onAllNodesWithText("1").assertCountEquals(2)   // the count at the top and the song's place
         compose.onNodeWithContentDescription("Selecionar todas").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("62").assertExists()

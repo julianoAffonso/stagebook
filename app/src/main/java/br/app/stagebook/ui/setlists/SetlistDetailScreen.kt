@@ -96,6 +96,7 @@ fun SetlistDetailRoute(
     openShare: Boolean = false,
     toList: Int = 0,   // the Setlists tab tapped again: back to the list, asking first if an edit is half done
     startEditing: Boolean = false,   // the list's card menu "Edit setlist": opens already editing
+    editNow: Int = 0,   // a new number = asked to be in editing while already open (songs put in it from the Songs tab)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val qr by viewModel.qr.collectAsStateWithLifecycle()
@@ -159,6 +160,7 @@ fun SetlistDetailRoute(
         openShare = openShare,
         toList = toList,
         editOnOpen = startEditing,
+        editNow = editNow,
     )
 }
 
@@ -198,6 +200,7 @@ fun SetlistDetailScreen(
     editOnOpen: Boolean = false,   // the list's card menu "Edit setlist": editing begins once the setlist is loaded, with what it had kept for Discard
     onRestore: (songIds: List<String>, breaks: List<Int>) -> Unit = { _, _ -> },   // "Discard": the setlist as it was when editing began
     toList: Int = 0,   // a new number = the Setlists tab tapped again: go back to the list (as Back would)
+    editNow: Int = 0,   // a new number = be in editing: begins now if it wasn't, and an edit under way goes on with what it kept
     onRemoveMany: (List<Pair<Int, String>>) -> Unit = { picks -> picks.sortedByDescending { it.first }.forEach { (i, id) -> onRemove(i, id) } },   // the chosen songs out in one save
 ) {
     val wide = wideLists()
@@ -246,6 +249,14 @@ fun SetlistDetailScreen(
         if (!editing && uiState.items.isEmpty() && uiState.breaks.isEmpty()) {
             beforeIds = ArrayList(); beforeBreaks = ArrayList(); externalAtStart = uiState.external; editing = true
         } else if (!editing && editOnOpen) {
+            beforeIds = ArrayList(uiState.items.map { it.songId }); beforeBreaks = ArrayList(uiState.breaks); externalAtStart = uiState.external; editing = true
+        }
+    }
+    var editNowSeen by rememberSaveable { mutableStateOf(editNow) }
+    LaunchedEffect(editNow, uiState.loading) {
+        if (editNow == editNowSeen || uiState.loading) return@LaunchedEffect
+        editNowSeen = editNow
+        if (!editing) {
             beforeIds = ArrayList(uiState.items.map { it.songId }); beforeBreaks = ArrayList(uiState.breaks); externalAtStart = uiState.external; editing = true
         }
     }

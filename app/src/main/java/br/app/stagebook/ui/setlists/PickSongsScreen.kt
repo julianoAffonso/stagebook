@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,15 +52,15 @@ fun PickSongsRoute(onDone: () -> Unit, viewModel: PickSongsViewModel = hiltViewM
     // leaving with songs checked and the green check forgotten (back): they go in as if it was tapped. The screen being
     // rebuilt (the pinned menu toggled, the window crossing 600 dp) is not leaving: the checks wait in the saved state
     val leave = { viewModel.confirmPending(); onDone() }
-    androidx.activity.compose.BackHandler(enabled = uiState.selectedCount > 0, onBack = leave)
+    androidx.activity.compose.BackHandler(enabled = uiState.changed, onBack = leave)
     // closing the menu with songs checked asks first, as a setlist half edited does (user, 15/11)
     var asking by rememberSaveable { mutableStateOf(false) }
     val guard = br.app.stagebook.ui.drawer.LocalDrawerGuard.current
     val drawer = br.app.stagebook.ui.drawer.LocalDrawer.current
-    val pending by androidx.compose.runtime.rememberUpdatedState(uiState.selectedCount > 0)
+    val pending by androidx.compose.runtime.rememberUpdatedState(uiState.changed)
     // answered: lets the close that follows through at once (the count drops only at the next composition)
     val answered = androidx.compose.runtime.remember { booleanArrayOf(false) }
-    LaunchedEffect(uiState.selectedCount) { if (uiState.selectedCount > 0) answered[0] = false }
+    LaunchedEffect(uiState.selectedCount, uiState.removedCount) { if (uiState.changed) answered[0] = false }
     androidx.compose.runtime.DisposableEffect(guard) {
         val asks: () -> Boolean = { if (pending && !answered[0]) { asking = true; true } else false }
         guard?.add(asks)
@@ -69,8 +68,9 @@ fun PickSongsRoute(onDone: () -> Unit, viewModel: PickSongsViewModel = hiltViewM
     }
     if (asking) QuestionDialog(
         stringResource(R.string.pick_title),
-        stringResource(R.string.pick_ask_add, uiState.selectedCount, uiState.setName),
-        stringResource(R.string.pick_add_yes), { asking = false; viewModel.confirmPending(); answered[0] = true; drawer?.close?.invoke() },
+        // songs unchecked too: it is a change to save, not only songs to add
+        if (uiState.removedCount > 0) stringResource(R.string.set_save_question, uiState.setName) else stringResource(R.string.pick_ask_add, uiState.selectedCount, uiState.setName),
+        stringResource(if (uiState.removedCount > 0) R.string.action_save else R.string.pick_add_yes), { asking = false; viewModel.confirmPending(); answered[0] = true; drawer?.close?.invoke() },
         stringResource(R.string.set_discard), { asking = false; viewModel.clearPending(); answered[0] = true; drawer?.close?.invoke() },
         onOutside = { asking = false },
         cancelLabel = stringResource(R.string.set_keep_editing), onCancel = { asking = false },
@@ -120,12 +120,12 @@ fun PickSongsScreen(
                     // an icon, as the rest of the menu (the check; its name says how many go in)
                     // with the number of songs the setlist will have: the ones it already has and the ones checked
                     val total = uiState.inSetCount + uiState.selectedCount
-                    val addLabel = stringResource(R.string.pick_add_short, uiState.selectedCount)
+                    val addLabel = if (uiState.removedCount > 0) stringResource(R.string.action_save) else stringResource(R.string.pick_add_short, uiState.selectedCount)
                     // the number beside the check, not on it: as a badge it covered the drawing (user, 19/11)
-                    androidx.compose.material3.TextButton(onClick = onConfirm, enabled = uiState.selectedCount > 0) {
+                    androidx.compose.material3.TextButton(onClick = onConfirm, enabled = uiState.changed) {
                         androidx.compose.material3.Icon(
                             AppIcons.Check, addLabel,
-                            tint = if (uiState.selectedCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                            tint = if (uiState.changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                         )
                         if (total > 0) androidx.compose.material3.Badge(Modifier.padding(start = Spacing.xs)) { Text(total.toString()) }
                     }
@@ -142,13 +142,12 @@ fun PickSongsScreen(
                             SongListItem(
                                 title = row.title,
                                 subtitle = row.subtitle,
-                                // already in the setlist: faded, with its box ticked and off (no phrase: the box says it)
-                                modifier = if (row.inSet) Modifier.alpha(IN_SET_ALPHA) else Modifier,
-                                onClick = { if (!row.inSet) onToggle(row.id) },
-                                // the box and, once chosen, the place in the order they will be added (as SongbookPro)
+                                // already in the setlist: ticked with its place, and unticking takes it out (user, 29/11)
+                                onClick = { onToggle(row.id) },
+                                // the box and, once chosen, the place in the setlist's order (as SongbookPro)
                                 leading = {
                                     androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Checkbox(checked = row.selected || row.inSet, onCheckedChange = null, enabled = !row.inSet)
+                                        Checkbox(checked = row.selected, onCheckedChange = null)
                                         if (row.order > 0) br.app.stagebook.ui.components.NumberBadge(row.order, compact = true)
                                     }
                                 },
@@ -166,16 +165,15 @@ fun PickSongsScreen(
     }
 }
 
-private const val IN_SET_ALPHA = 0.5f
-
 private val previewState = PickSongsUiState(
     setName = "Show de sábado",
     rows = listOf(
-        PickRowUi("1", "Hazard", "Richard Marx", inSet = true, selected = false, songKey = "Em", bpm = 120, capo = 2, hasTrack = true),
-        PickRowUi("2", "Malandragem", "Cássia Eller", inSet = false, selected = true, songKey = "G"),
+        PickRowUi("1", "Hazard", "Richard Marx", inSet = true, selected = true, order = 1, songKey = "Em", bpm = 120, capo = 2, hasTrack = true),
+        PickRowUi("2", "Malandragem", "Cássia Eller", inSet = false, selected = true, order = 2, songKey = "G"),
         PickRowUi("3", "Tempo Perdido", "Legião Urbana", inSet = false, selected = false, songKey = "C", bpm = 118),
     ),
     selectedCount = 1,
+    inSetCount = 1,
 )
 
 @LightPreview

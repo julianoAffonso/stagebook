@@ -9,6 +9,8 @@ class DrawerControl(
     val pinned: Boolean = false,
     /** Opens the drawer on a setlist (its songs and order), and on its share sheet when asked. */
     val openSetlist: (setId: String, share: Boolean) -> Unit = { _, _ -> },
+    /** Opens the drawer on a setlist already being edited (songs just put in it from the Songs tab). */
+    val editSetlist: (setId: String) -> Unit = {},
     /** The drawer is open over the screen (never while pinned beside it). */
     val isOpen: () -> Boolean = { false },
 )

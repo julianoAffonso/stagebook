@@ -29,13 +29,13 @@ object SetlistMatcher {
      * against the whole library for every title that has no match (audit 14/11).
      */
     fun matchExact(entry: QrPayload.Entry, library: List<Song>): Song? {
-        val sameTitle = TitleKeys.of(library).byKey[TextKey.of(entry.title)].orEmpty()
+        val sameTitle = TitleKeys.of(library).byKey[SongMatch.titleKey(entry.title)].orEmpty()
         if (sameTitle.size == 1) return sameTitle[0]
         return sameTitle.filter { sameArtist(it.author, entry.artist) }.singleOrNull().takeIf { sameTitle.size > 1 }
     }
 
     fun match(entry: QrPayload.Entry, library: List<Song>): QrMatch {
-        val kt = TextKey.of(entry.title)
+        val kt = SongMatch.titleKey(entry.title)
         val keys = TitleKeys.of(library)   // the library's keys once, not again for every entry
         val sameTitle = keys.byKey[kt].orEmpty()
         if (sameTitle.size == 1) return QrMatch.Found(sameTitle[0])

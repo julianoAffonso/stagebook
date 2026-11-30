@@ -19,7 +19,7 @@ import br.app.stagebook.ui.setlists.PickSongsRoute
 import br.app.stagebook.ui.setlists.SetlistDetailRoute
 
 /** Something outside the drawer asks it to show a setlist (the stage's menu, a setlist just received or imported). */
-data class SetlistRequest(val setId: String, val share: Boolean = false, val nonce: Long = System.nanoTime())
+data class SetlistRequest(val setId: String, val share: Boolean = false, val nonce: Long = System.nanoTime(), val edit: Boolean = false)   // edit: opens being edited
 
 /**
  * The Setlists tab of the library drawer: the list, a setlist opened (its songs, their order, breaks and sharing) and the
@@ -36,11 +36,21 @@ fun SetlistsPane(
     list: @Composable (open: (id: String, share: Boolean, edit: Boolean) -> Unit) -> Unit,
 ) {
     val inner = rememberNavController()
+    var detailEdit by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     LaunchedEffect(request) {
         request?.let {
-            // from the list, so another setlist (or the same, on its share sheet) opens as a new entry with its own view model
-            inner.popBackStack<SetlistsList>(inclusive = false)
-            inner.navigate(SetlistDetail(it.setId, it.share))
+            val top = inner.currentBackStackEntry
+            val openId = when {
+                top?.destination?.hasRoute<SetlistDetail>() == true -> top.toRoute<SetlistDetail>().setId
+                top?.destination?.hasRoute<PickSongs>() == true -> top.toRoute<PickSongs>().setId
+                else -> null
+            }
+            if (keepsOpenSetlist(openId, it)) detailEdit++
+            else {
+                // from the list, so another setlist (or the same, on its share sheet) opens as a new entry with its own view model
+                inner.popBackStack<SetlistsList>(inclusive = false)
+                inner.navigate(SetlistDetail(it.setId, it.share, it.edit))
+            }
             onRequestHandled()
         }
     }
@@ -68,10 +78,18 @@ fun SetlistsPane(
                 openShare = remember { entry.toRoute<SetlistDetail>().share },
                 startEditing = remember { entry.toRoute<SetlistDetail>().edit },
                 toList = detailToList,
+                editNow = detailEdit,
             )
         }
         composable<PickSongs> { entry -> PickSongsRoute(onDone = { if (entry.inFront()) inner.popBackStack<PickSongs>(inclusive = true) }) }
     }
 }
+
+/**
+ * A setlist asked to open for editing that is the one already open (songs put in it from the Songs tab while it was
+ * being edited on this one) stays as it is: opened again, what it kept for "Discard" was lost and its question skipped
+ * (audit 29/11). It is only told to be in editing.
+ */
+internal fun keepsOpenSetlist(openSetId: String?, request: SetlistRequest): Boolean = request.edit && !request.share && openSetId == request.setId
 
 private fun androidx.navigation.NavBackStackEntry.inFront(): Boolean = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)

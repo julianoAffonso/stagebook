@@ -811,9 +811,13 @@
     <string name="scan_code_offline">No internet, or the service didn\'t answer. Try again in a bit.</string>
     <string name="scan_code_retry">Try again</string>
     <string name="scan_songs_title">Received songs</string>
-    <plurals name="scan_songs_received">
-        <item quantity="one">%1$d song received</item>
-        <item quantity="other">%1$d songs received</item>
+    <plurals name="scan_songs_other">
+        <item quantity="one">%1$d other version</item>
+        <item quantity="other">%1$d other version</item>
+    </plurals>
+    <plurals name="scan_songs_have">
+        <item quantity="one">%1$d I have</item>
+        <item quantity="other">%1$d I have</item>
     </plurals>
     <plurals name="scan_songs_new">
         <item quantity="one">%1$d new</item>
@@ -869,10 +873,6 @@
     <string name="scan_incomplete">The QR came in incomplete. Move closer and scan again.</string>
     <string name="scan_not_setlist">This QR isn\'t from Stagebook. Point at the setlist QR or the 3 words QR.</string>
     <string name="scan_name">Setlist name</string>
-    <plurals name="scan_found">
-        <item quantity="one">%1$d of %2$d song goes in the setlist</item>
-        <item quantity="other">%1$d of %2$d songs go in the setlist</item>
-    </plurals>
     <string name="scan_missing_row">Not in your library, will be left out.</string>
     <string name="scan_which">Which one?</string>
     <string name="scan_found_row">Found in your library</string>
@@ -885,6 +885,9 @@
     <string name="scan_again">Scan again</string>
     <string name="scan_fetch_again">Fetch again</string>
     <string name="scan_create">Create setlist</string>
+    <string name="scan_leave_confirm">Leave without creating the setlist?</string>
+    <string name="scan_leave_songs_confirm">Leave without adding the songs?</string>
+    <string name="scan_leave">Leave</string>
     <plurals name="scan_missing_title">
         <item quantity="one">%1$d song will be left out</item>
         <item quantity="other">%1$d songs will be left out</item>
@@ -893,10 +896,27 @@
     <string name="scan_name_taken">There\'s already a setlist with this name</string>
     <string name="scan_name_taken_text">Swap the songs in \"%1$s\" for the received ones, or create another?</string>
     <string name="scan_replace">Replace</string>
-    <plurals name="scan_import_missing">
-        <item quantity="one">Import the missing one (%1$d)</item>
-        <item quantity="other">Import the missing ones (%1$d)</item>
+    <plurals name="scan_ready">
+        <item quantity="one">%1$d ready</item>
+        <item quantity="other">%1$d ready</item>
     </plurals>
+    <plurals name="scan_to_decide">
+        <item quantity="one">%1$d to decide</item>
+        <item quantity="other">%1$d to decide</item>
+    </plurals>
+    <plurals name="scan_missing_count">
+        <item quantity="one">%1$d missing</item>
+        <item quantity="other">%1$d missing</item>
+    </plurals>
+    <plurals name="scan_get_missing">
+        <item quantity="one">Get the missing one (%1$d)</item>
+        <item quantity="other">Get the missing ones (%1$d)</item>
+    </plurals>
+    <string name="scan_ask_internet_detail">They arrive later in Received from the band</string>
+    <string name="scan_import_sites">Import from the sites</string>
+    <string name="scan_import_sites_detail">One at a time, from the sites on your list</string>
+    <string name="queue_save_next">Check and save. The next one comes after.</string>
+    <string name="queue_save_last">Check and save. It\'s the last one, and the setlist opens next.</string>
     <string name="queue_title">For \"%1$s\": %2$d of %3$d · %4$s</string>
     <string name="queue_searching">Searching %1$s. Open the song\'s page and tap Import.</string>
     <string name="queue_none">Not found in any of the %1$s.</string>
@@ -1417,7 +1437,7 @@
     <string name="pdf_site_ask">Import “%1$s” as a song?</string>
     <string name="pdf_site_ask_yes">Import</string>
     <string name="pdf_site_not_pdf">This file is not a PDF. Only PDFs come in here.</string>
-    <string name="songs_filter">Show and sort</string>
+    <string name="songs_filter">Filter</string>
     <string name="songs_show">Show</string>
     <string name="songs_show_recent">Played in the last 30 days</string>
     <string name="songs_show_recent_short">Last 30 days</string>

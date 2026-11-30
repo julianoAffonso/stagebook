@@ -314,6 +314,12 @@ class SongEditorViewModel @Inject constructor(
     // the queue as it was when this editor started: only that one is emptied when it closes (see EditorQueue.generation)
     private val queueGeneration = queue.generation
 
+    /**
+     * The batch import this song belongs to (the songs a received setlist was missing), as it was when the editor
+     * opened: saving moves the queue on, and the strip must not jump to the next song while this screen leaves.
+     */
+    val importStep: ImportQueue.State? = importQueue.state.value.takeIf { route.fromImport }
+
     /** Where the open song is in the queue (null: no queue, or this song isn't in it: an import, a new song). */
     val position: StateFlow<EditorPosition?> = queue.state.map { q -> positionIn(q) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, positionIn(queue.state.value))
