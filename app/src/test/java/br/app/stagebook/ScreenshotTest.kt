@@ -2021,6 +2021,23 @@ class ScreenshotTest {
         )
     }
 
+    // leaving the review without creating: the app asks first
+    private fun scanLeave(name: String) {
+        compose.setContent {
+            StagebookTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    br.app.stagebook.ui.setlists.ScanSetlistScreen(scanReview, true, {}, {}, {}, { _, _ -> }, {}, { null }, {}, {})
+                }
+            }
+        }
+        compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(str(R.string.action_back)))[0].performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$SHOTS_DIR/$name.png")
+    }
+
+    @Test @Config(qualifiers = PHONE) fun scanLeavePhone() = scanLeave("jornada_conferencia_sair")
+    @Test fun scanLeaveTablet() = scanLeave("jornada_conferencia_sair_tablet")
+
     @Test @Config(qualifiers = PHONE)
     fun scanCreateWarningPhone() {
         compose.setContent {

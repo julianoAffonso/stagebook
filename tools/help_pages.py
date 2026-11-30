@@ -327,6 +327,7 @@ SECTIONS = [
                  "If a setlist with the same name already exists, you pick Replace or Create another."],
                 [Fig(("jornada_qr_3_conferir_tablet", "jornada_qr_2_conferir", "Conferindo o que chegou", "Checking what arrived")),
                  Fig(("jornada_conferencia_criar_aviso_tablet", "jornada_conferencia_criar_aviso", "Antes de criar: o que vai faltar", "Before creating: what will be missing")),
+                 Fig(("jornada_conferencia_sair_tablet", "jornada_conferencia_sair", "Saindo sem criar: o app pergunta", "Leaving without creating: the app asks")),
                  Fig(("jornada_conferencia_versoes_tablet", "jornada_conferencia_versoes", "Outra versão da mesma música", "Another version of the same song"))]),
             sub("compartilhar-faltam", "Buscar as que faltam", "Getting the missing songs",
                 ["Com músicas faltando, Buscar as que faltam fica embaixo, ao lado de Criar setlist, e abre os caminhos que existem:",
