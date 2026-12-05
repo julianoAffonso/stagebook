@@ -22,19 +22,31 @@ class StageAnnouncer @Inject constructor(private val link: BandLink) {
     private val scope = backgroundScope(Dispatchers.IO)   // errors logged, never a crash on stage
     private var job: Job? = null
 
+    /** A song is being announced (the repeat is alive). */
+    val announcing: Boolean get() = job?.isActive == true
+
+    // the network pieces, which a test replaces: is a local network on, where the announcement goes, and the sending
+    internal var onLocalNetwork: () -> Boolean = link::onWifi
+    internal var targets: () -> List<InetAddress> = link::broadcastTargets
+    internal var send: (ByteArray, List<InetAddress>) -> Unit = { bytes, to ->
+        DatagramSocket().use { s ->
+            s.broadcast = true
+            for (t in to) s.send(DatagramPacket(bytes, bytes.size, t, StageAnnouncement.PORT))
+        }
+    }
+
     fun announce(a: StageAnnouncement) {
         job?.cancel()
         job = scope.launch {
             val bytes = a.encode().toByteArray()
             while (isActive) {
-                if (link.onWifi()) runCatching {
-                    DatagramSocket().use { s ->
-                        s.broadcast = true
-                        // each local network's broadcast, like the band beacon: 255.255.255.255 left only by the main
-                        // network, so OBS on a phone's hotspot got nothing while the phone also had 4G (user, 02/11)
-                        val targets = link.broadcastTargets().ifEmpty { listOf(InetAddress.getByName("255.255.255.255")) }
-                        for (t in targets) s.send(DatagramPacket(bytes, bytes.size, t, StageAnnouncement.PORT))
-                    }
+                if (onLocalNetwork()) runCatching {
+                    // each local network's broadcast, like the band beacon: 255.255.255.255 left only by the main
+                    // network, so OBS on a phone's hotspot got nothing while the phone also had 4G (user, 02/11).
+                    // With no local network to name, nothing goes: that address would leave by whatever network is
+                    // the main one, the mobile one included (user, 05/12: the local network only)
+                    val to = targets()
+                    if (to.isNotEmpty()) send(bytes, to)
                 }
                 delay(StageAnnouncement.REPEAT_MS)
             }

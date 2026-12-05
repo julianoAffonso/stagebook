@@ -166,7 +166,8 @@ class StageViewModel @Inject constructor(
         if (!lib.look.announce || !lib.look.extrasOn) { announcer.stop(); return }   // Now Playing is a stage extra (T19)
         val set = route.setId?.let(lib::setlist)
         val ids = set?.items ?: listOfNotNull(route.songId)
-        val song = ids.getOrNull(index)?.let(lib::song) ?: return
+        // no song of ours here (the leader's break alone): the song of the stage before is not this one's
+        val song = ids.getOrNull(index)?.let(lib::song) ?: run { announcer.stop(); return }
         announcer.announce(
             br.app.stagebook.domain.StageAnnouncement(
                 title = song.title, artist = song.author, set = set?.name.orEmpty(),
@@ -364,7 +365,10 @@ class StageViewModel @Inject constructor(
         if (!stageGate.onStage.value) { player.stop(); midiOut.leftStage() }
         metronome.stop()
         chordPlayer.stop()
-        announcer.stop()
+        // going from one stage to another, the new one enters (and announces its song) before this one leaves:
+        // stopping here silenced the new stage's Now Playing after its first packet, so the song a stage opened on
+        // was announced once and never repeated (found with an LED panel listening, 05/12)
+        if (!stageGate.onStage.value) announcer.stop()
         // leaving the stage does NOT end "Lead the band" (user's request): during a show someone steps out to check
         // something and the band stays together; only "End" releases everyone
     }
