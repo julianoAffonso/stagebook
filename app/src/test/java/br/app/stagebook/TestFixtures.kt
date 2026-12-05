@@ -130,9 +130,11 @@ internal fun testStage(
     lastStage: LastStage = LastStage(context),
     link: BandLink = testLink(context, repo),
     conduct: BandConduct = testConduct(context, repo, link),
+    gate: StageGate = StageGate(),
+    announcer: br.app.stagebook.data.StageAnnouncer = br.app.stagebook.data.StageAnnouncer(link),
 ) = StageViewModel(
-    repo, saved, StageGate(), TrackStore(context), StagePlayer(context, repo), conduct, MetronomeSound(context), br.app.stagebook.data.ChordPlayer(),
-    br.app.stagebook.data.StageAnnouncer(link), MidiOut(context, repo, testScope()), show, bandTrust, lastStage,
+    repo, saved, gate, TrackStore(context), StagePlayer(context, repo), conduct, MetronomeSound(context), br.app.stagebook.data.ChordPlayer(),
+    announcer, MidiOut(context, repo, testScope()), show, bandTrust, lastStage,
 )
 
 /** The band member the conduct tests hear from. */
