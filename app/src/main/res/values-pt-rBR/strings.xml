@@ -226,6 +226,11 @@
     <!-- escolher músicas -->
     <string name="pick_screen_title">Adicionar músicas</string>
     <string name="pick_title">Músicas</string>
+    <plurals name="pick_taken_out">
+        <item quantity="one">Tirada: %1$d música</item>
+        <item quantity="many">Tiradas: %1$d músicas</item>
+        <item quantity="other">Tiradas: %1$d músicas</item>
+    </plurals>
     <string name="pick_add_short">Adicionar (%1$d)</string>
 
     <!-- QR -->
@@ -281,9 +286,9 @@
     <string name="settings_about">Sobre</string>
     <string name="about_tagline">Letras, cifras e backing tracks para tocar ao vivo, sozinho ou com a banda.</string>
     <string name="about_privacy">Privacidade</string>
-    <string name="about_privacy_text">Suas músicas, setlists e ajustes ficam neste aparelho. O que vai para a banda ou pela internet vai protegido, e ninguém no caminho consegue ler. Sem conta, sem propaganda, sem rastreio.</string>
+    <string name="about_privacy_text">Suas músicas, setlists e ajustes ficam neste aparelho. O que vai para a banda ou pela internet vai protegido, e ninguém no caminho consegue ler. Sem conta, sem propaganda, sem rastreio. Se o app falhar, ele manda sozinho a quem faz o app o erro, o nome da tela, o modelo do aparelho, a versão e uma imagem pequena da tela do Stagebook naquele momento, que pode mostrar a letra aberta. Esse envio não é cifrado.</string>
     <string name="about_credits">Serviços e bibliotecas</string>
-    <string name="about_services_text">O Stagebook não tem servidor próprio. Com a internet ligada, ele usa:\n• MusicBrainz: artista e ano\n• API do Deezer: BPM e duração\n• ntfy.sh: envios por 3 palavras e caixa da banda, cifrados\n• GitHub Releases: versões novas\n• Os sites que você abre no navegador da importação</string>
+    <string name="about_services_text">O Stagebook não tem servidor próprio. Com a internet ligada, ele usa:\n• MusicBrainz: artista e ano\n• API do Deezer: BPM e duração\n• ntfy.sh: envios por 3 palavras e caixa da banda, cifrados; erro grave do app, sem cifra\n• GitHub Releases: versões novas\n• Os sites que você abre no navegador da importação</string>
     <string name="about_libraries_text">Feito com bibliotecas de código aberto: Kotlin, kotlinx.coroutines e kotlinx.serialization, Jetpack Compose e Material 3, AndroidX e CameraX, Hilt, Reorderable, ZXing e PdfBox-Android (Apache 2.0); stb_vorbis, dr_mp3 e dr_wav (domínio público ou MIT).</string>
     <string name="kw_credits">serviços bibliotecas licenças créditos services libraries licenses credits open source</string>
     <string name="about_open_source">Código disponível</string>
@@ -809,6 +814,12 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">Nova e importar</string>
+    <string name="keyboard_shift">Maiúscula</string>
+    <string name="keyboard_erase">Apagar letra</string>
+    <string name="keyboard_space">Espaço</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_hide">Fechar o teclado</string>
+    <string name="songs_build_set">Montar setlist</string>
     <string name="select_mode">Selecionar músicas</string>
     <string name="select_sets">Selecionar setlists</string>
     <string name="import_sync_band">Sincronizar com a banda</string>
@@ -963,11 +974,14 @@
     <string name="scan_create_other">Criar outro</string>
     <!-- compartilhar o setlist (QR, internet; a banda na rede local entra quando existir) -->
     <string name="share_title">Compartilhar</string>
-    <plurals name="share_band">
-        <item quantity="one">Mandar para a banda (%1$d aparelho)</item>
-        <item quantity="many">Mandar para a banda (%1$d aparelhos)</item>
-        <item quantity="other">Mandar para a banda (%1$d aparelhos)</item>
+    <string name="share_band_send">Enviar para a banda</string>
+    <plurals name="share_band_wifi_now">
+        <item quantity="one">%1$d no Wi-Fi recebeu agora.</item>
+        <item quantity="many">%1$d no Wi-Fi receberam agora.</item>
+        <item quantity="other">%1$d no Wi-Fi receberam agora.</item>
     </plurals>
+    <string name="share_band_rest_queue">Os outros recebem pela fila quando abrirem o app.</string>
+    <string name="share_band_all_queue">Ninguém neste Wi-Fi agora. A banda recebe pela fila quando abrir o app.</string>
     <string name="share_band_wifi_only">Só deste Wi-Fi</string>
     <string name="share_band_wifi_only_hint">Nada vai pela internet: quem está neste Wi-Fi recebe agora, os outros não.</string>
     <string name="share_band_hint">Quem está neste Wi-Fi recebe na hora. Os outros recebem pela internet quando abrirem o app, em até 12 horas. Cada um confere antes de entrar.</string>
@@ -1264,6 +1278,11 @@
     <string name="songs_delete_one_confirm">Apagar “%1$s”? Ela sai também dos setlists.</string>
     <string name="songs_delete_one_artist_confirm">Apagar “%1$s”, de %2$s? Ela sai também dos setlists.</string>
     <string name="set_remove_one_confirm">Tirar “%1$s” deste setlist? Ela continua na biblioteca.</string>
+    <plurals name="songs_deleted">
+        <item quantity="one">%d música apagada</item>
+        <item quantity="many">%d músicas apagadas</item>
+        <item quantity="other">%d músicas apagadas</item>
+    </plurals>
     <plurals name="songs_delete_many_confirm">
         <item quantity="one">Apagar %d música? Ela sai também dos setlists.</item>
         <item quantity="many">Apagar %d músicas? Elas saem também dos setlists.</item>

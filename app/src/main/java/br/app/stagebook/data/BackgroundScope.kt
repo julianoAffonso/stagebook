@@ -11,4 +11,4 @@ import kotlinx.coroutines.SupervisorJob
  * logged instead of crashing the app on stage, like the shared app scope (audit 30/10).
  */
 fun backgroundScope(dispatcher: CoroutineDispatcher): CoroutineScope =
-    CoroutineScope(SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, e -> Log.e("stagebook", "background error", e) })
+    CoroutineScope(SupervisorJob() + dispatcher + CoroutineExceptionHandler { _, e -> Log.e("stagebook", "background error", e); ErrorReports.background(e) })

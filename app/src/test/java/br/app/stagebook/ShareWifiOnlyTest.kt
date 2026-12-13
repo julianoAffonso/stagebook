@@ -29,10 +29,10 @@ class ShareWifiOnlyTest {
 
     @Test fun `the band gets it by Wi-Fi and internet unless Only this Wi-Fi is on`() {
         show()
-        compose.onNodeWithText("Mandar para a banda", substring = true).performClick()
+        compose.onNodeWithText("Enviar para a banda", substring = true).performClick()
         assertEquals(true to false, sent)
         compose.onNodeWithText("Só deste Wi-Fi").performClick()
-        compose.onNodeWithText("Mandar para a banda", substring = true).performClick()
+        compose.onNodeWithText("Enviar para a banda", substring = true).performClick()
         assertEquals(true to true, sent)
     }
 
@@ -53,7 +53,7 @@ class ShareWifiOnlyTest {
         compose.waitForIdle()
         open = true
         compose.waitForIdle()
-        compose.onNodeWithText("Mandar para a banda", substring = true).performClick()
+        compose.onNodeWithText("Enviar para a banda", substring = true).performClick()
         assertEquals(true to true, sent)
     }
 }

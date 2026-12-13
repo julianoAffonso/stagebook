@@ -233,6 +233,39 @@ class LibraryRepository @Inject constructor(
         mutate { lib -> lib.copy(songs = lib.songs.filterNot { it.id in set }, sets = lib.sets.map { s -> s.withoutSongs(set) }) }
     }
 
+    /** What [deleteSongsKept] took out: the songs with their places, and the setlists that lost songs, before and after. */
+    class Deleted internal constructor(internal val songs: List<Pair<Int, Song>>, internal val before: List<Setlist>, internal val after: List<Setlist>)
+
+    /**
+     * [deleteSongs] that can be put back ([undoDelete]): the songs' PDFs stay on the disk, where the startup sweep
+     * takes them a day later if nothing points to them by then. Null: none of [ids] was here.
+     */
+    fun deleteSongsKept(ids: Collection<String>): Deleted? {
+        val set = ids.toSet()
+        val lib = _library.value
+        val gone = lib.songs.withIndex().filter { it.value.id in set }.map { it.index to it.value }
+        if (gone.isEmpty()) return null
+        val before = lib.sets.filter { s -> s.items.any { it in set } }
+        mutate { l -> l.copy(songs = l.songs.filterNot { it.id in set }, sets = l.sets.map { s -> s.withoutSongs(set) }) }
+        return Deleted(gone, before, before.map { it.withoutSongs(set) })
+    }
+
+    /**
+     * Puts back what [deleted] took: each song where it was, and into the setlists it left. A setlist changed since
+     * then (here, by the band, on the computer) is left as it is now; a song that is here again is not doubled.
+     */
+    fun undoDelete(deleted: Deleted) = mutate { lib ->
+        val here = lib.songs.mapTo(HashSet()) { it.id }
+        val songs = lib.songs.toMutableList()
+        deleted.songs.filterNot { it.second.id in here }.sortedBy { it.first }.forEach { (at, song) -> songs.add(at.coerceIn(0, songs.size), song) }
+        val sets = lib.sets.map { s ->
+            val after = deleted.after.firstOrNull { it.id == s.id }
+            val before = deleted.before.firstOrNull { it.id == s.id }
+            if (before != null && after != null && s.items == after.items && s.breaks == after.breaks) s.copy(items = before.items, breaks = before.breaks) else s
+        }
+        lib.copy(songs = songs, sets = sets)
+    }
+
     /** Deletes the song and removes it from the setlists. */
     fun deleteSong(id: String) = deleteSongs(listOf(id))
 

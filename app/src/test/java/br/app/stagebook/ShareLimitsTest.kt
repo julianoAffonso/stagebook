@@ -22,7 +22,7 @@ class ShareLimitsTest {
             StagebookTheme { ShareOptions(70, online = true, onQr = null, onInternet = {}, band = 2, limits = ShareLimits(lists = 3, songs = 70, setlists = true)) }
         }
         compose.onNodeWithText("Desligue “Levar as músicas”", substring = true).assertExists()
-        compose.onNodeWithText("Mandar para a banda", substring = true).assertExists()
+        compose.onNodeWithText("Enviar para a banda", substring = true).assertExists()
     }
 
     @Test fun `too many setlists for the band - band off with the reason`() {

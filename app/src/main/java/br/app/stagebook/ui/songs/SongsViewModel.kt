@@ -221,7 +221,13 @@ class SongsViewModel @Inject constructor(
 
 
 
-    fun deleteMany(ids: List<String>) = repository.deleteSongs(ids)
+    // the last songs deleted here, while the message offers "Undo"
+    private var deleted: LibraryRepository.Deleted? = null
+
+    fun deleteMany(ids: List<String>) { deleted = repository.deleteSongsKept(ids) }
+
+    /** The songs just deleted come back, to their places and their setlists. */
+    fun undoDelete() { deleted?.let(repository::undoDelete); deleted = null }
 
     init {
         // written only when one of them changes: nothing runs while the list is left alone

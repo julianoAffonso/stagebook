@@ -76,6 +76,7 @@ fun MidiPanel(midi: SongMidi, onDone: (SongMidi) -> Unit, onDismiss: () -> Unit)
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                     TextButton(onClick = { onDone(draft) }) { Text(stringResource(R.string.action_ok)) }
                 }
+                br.app.stagebook.ui.components.WithOwnKeyboard { }
             }
         }
     }

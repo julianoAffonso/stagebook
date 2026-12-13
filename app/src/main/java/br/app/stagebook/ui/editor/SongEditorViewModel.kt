@@ -393,13 +393,17 @@ class SongEditorViewModel @Inject constructor(
                 // the app's own lines (hidden chords, picked shapes) stay out of the text box and come back on save
                 text = br.app.stagebook.domain.InternalMarks.split(draft?.text?.let(Chords::withDetectedKey) ?: song?.text.orEmpty()).first,
                 unsaved = imported,
-                tags = song?.tags.orEmpty(),
+                // imported: National or International already there by the lyrics' language, to take out in the tags field if
+                // it is wrong (user, 13/12); a song that has one of the two keeps what it has
+                tags = song?.tags.orEmpty().let { draft?.origin?.addTo(it) ?: it },
                 midi = song?.midi ?: br.app.stagebook.domain.SongMidi(),
             )
             original = loaded
             // Android closed the app with the edit open (low memory on the Fire): what was typed comes back
             val kept = savedStateHandle.get<Array<String>>(KEY_FIELDS)
             if (kept == null && draft != null) savedStateHandle[KEY_FIELDS] = arrayOf(loaded.title, loaded.author, loaded.year, loaded.text)
+            // the tag the import gave is kept like the fields above: the draft is gone if Android closes the app
+            if (draft?.origin != null && savedStateHandle.get<ArrayList<String>>(KEY_TAGS) == null) savedStateHandle[KEY_TAGS] = ArrayList(loaded.tags)
             val keptTags = savedStateHandle.get<ArrayList<String>>(KEY_TAGS) ?: loaded.tags
             val keptMidi = savedStateHandle.get<String>(KEY_MIDI)?.let { runCatching { midiJson.decodeFromString(br.app.stagebook.domain.SongMidi.serializer(), it) }.getOrNull() } ?: loaded.midi
             uiState = if (kept != null && kept.size == 4) loaded.edited(kept[0], kept[1], kept[2], kept[3], keptTags, keptMidi) else loaded.edited(loaded.title, loaded.author, loaded.year, loaded.text, keptTags, keptMidi)

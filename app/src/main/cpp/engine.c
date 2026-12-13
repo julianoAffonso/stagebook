@@ -34,7 +34,10 @@
 #include "dr_wav.h"
 
 #define TAG "stagebook"
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
+// The engine's own lines (the interface opening and changing, a track loaded): off, nothing is written on the devices
+// (user, 13/12: no log on a weak tablet). 1 to turn back on while looking into something.
+#define LOG 0
+#define LOGI(...) do { if (LOG) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__); } while (0)
 // Diagnostics (summary every 5 s, input packets): 1 to turn back on.
 #define DIAG 0
 #define LOGD(...) do { if (DIAG) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__); } while (0)

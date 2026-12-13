@@ -76,6 +76,10 @@ fun StagebookNavHost(
     sharedPages: Flow<String> = emptyFlow(),   // web pages shared to the app: each opens the import browser on it
 ) {
     val nav = rememberNavController()
+    // the screen's name, for an error report: the route's class alone, never what it carries
+    androidx.compose.runtime.LaunchedEffect(nav) {
+        nav.currentBackStackEntryFlow.collect { br.app.stagebook.data.ErrorReports.screen = it.destination.route.orEmpty().substringBefore('/').substringBefore('?').substringAfterLast('.') }
+    }
     // at launch the app opens on the stage that was open last, in place of the empty screen (the stage is the root: back
     // from it leaves the app). Coming back from an update it goes on to the place it was (below), over that stage. Only
     // once per start: a turned screen doesn't open it again

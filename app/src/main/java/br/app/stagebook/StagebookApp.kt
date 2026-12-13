@@ -27,11 +27,14 @@ class StagebookApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // serious errors go by themselves to the maker's topic (nothing in a build without it, or with the internet off)
+        br.app.stagebook.data.ErrorReports.start(this) { repository.library.value.look.internetOn }
         // Settings → Advanced: what Android put back by itself is written again (only with the permission, and the
         // player's tweaks only with the player on)
         backgroundScope(Dispatchers.IO).launch {
             repository.loaded.first { it }
             DeviceTweaks.ensure(this@StagebookApp, repository.library.value.look.playerMode)
+            br.app.stagebook.data.ErrorReports.flush()   // what an earlier crash left waiting
         }
         // the app was closed with the stage open (killed, crash): its Do not disturb doesn't stay on
         backgroundScope(Dispatchers.IO).launch { br.app.stagebook.data.device.StageQuiet.clearStale(this@StagebookApp) }

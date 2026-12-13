@@ -56,6 +56,8 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/Theme.Stagebook">
+        <!-- where the app's own errors go (data/ErrorReports); empty in a build made without the topic: nothing is sent -->
+        <meta-data android:name="br.app.stagebook.ERROR_TOPIC" android:value="${errorTopic}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

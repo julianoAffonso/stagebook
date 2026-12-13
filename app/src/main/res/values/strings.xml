@@ -212,6 +212,10 @@
     <!-- pick songs -->
     <string name="pick_screen_title">Add songs</string>
     <string name="pick_title">Songs</string>
+    <plurals name="pick_taken_out">
+        <item quantity="one">Taken out: %1$d song</item>
+        <item quantity="other">Taken out: %1$d songs</item>
+    </plurals>
     <string name="pick_add_short">Add (%1$d)</string>
 
     <!-- QR -->
@@ -265,9 +269,9 @@
     <string name="settings_about">About</string>
     <string name="about_tagline">Lyrics, chords and backing tracks to play live, solo or with the band.</string>
     <string name="about_privacy">Privacy</string>
-    <string name="about_privacy_text">Your songs, setlists and settings stay on this device. What goes to the band or over the internet is protected, and nobody in between can read it. No account, no ads, no tracking.</string>
+    <string name="about_privacy_text">Your songs, setlists and settings stay on this device. What goes to the band or over the internet is protected, and nobody in between can read it. No account, no ads, no tracking. If the app fails, it sends by itself to the app\'s maker the error, the screen\'s name, the device model, the version and a small picture of Stagebook\'s screen at that moment, which may show the lyrics that were open. That send is not encrypted.</string>
     <string name="about_credits">Services and libraries</string>
-    <string name="about_services_text">Stagebook has no server of its own. With Internet on, it uses:\n• MusicBrainz: artist and year\n• Deezer API: BPM and length\n• ntfy.sh: sends by 3 words and the band inbox, encrypted\n• GitHub Releases: new versions\n• The sites you open in the import browser</string>
+    <string name="about_services_text">Stagebook has no server of its own. With Internet on, it uses:\n• MusicBrainz: artist and year\n• Deezer API: BPM and length\n• ntfy.sh: sends by 3 words and the band inbox, encrypted; a serious app error, not encrypted\n• GitHub Releases: new versions\n• The sites you open in the import browser</string>
     <string name="about_libraries_text">Made with open source libraries: Kotlin, kotlinx.coroutines and kotlinx.serialization, Jetpack Compose and Material 3, AndroidX and CameraX, Hilt, Reorderable, ZXing and PdfBox-Android (Apache 2.0); stb_vorbis, dr_mp3 and dr_wav (public domain or MIT).</string>
     <string name="kw_credits">serviços bibliotecas licenças créditos services libraries licenses credits open source</string>
     <string name="about_open_source">Source available</string>
@@ -785,6 +789,12 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">New and import</string>
+    <string name="keyboard_shift">Capital letter</string>
+    <string name="keyboard_erase">Erase</string>
+    <string name="keyboard_space">Space</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_hide">Hide the keyboard</string>
+    <string name="songs_build_set">Build a setlist</string>
     <string name="select_mode">Select songs</string>
     <string name="select_sets">Select setlists</string>
     <string name="import_sync_band">Sync with the band</string>
@@ -925,10 +935,13 @@
     <string name="scan_create_other">Create another</string>
     <!-- share the setlist (QR, internet, band on the local network) -->
     <string name="share_title">Share</string>
-    <plurals name="share_band">
-        <item quantity="one">Send to the band (%1$d device)</item>
-        <item quantity="other">Send to the band (%1$d devices)</item>
+    <string name="share_band_send">Send to the band</string>
+    <plurals name="share_band_wifi_now">
+        <item quantity="one">%1$d on this Wi-Fi got it now.</item>
+        <item quantity="other">%1$d on this Wi-Fi got it now.</item>
     </plurals>
+    <string name="share_band_rest_queue">The others get it from the queue when they open the app.</string>
+    <string name="share_band_all_queue">Nobody on this Wi-Fi now. The band gets it from the queue when they open the app.</string>
     <string name="share_band_wifi_only">Only this Wi-Fi</string>
     <string name="share_band_wifi_only_hint">Nothing goes over the internet: band members on this Wi-Fi get it now, the others don\'t.</string>
     <string name="share_band_hint">Whoever is on this Wi-Fi gets it right away. The others get it online when they open the app, within 12 hours. Each one checks it before it comes in.</string>
@@ -1213,6 +1226,10 @@
     <string name="songs_delete_one_confirm">Delete “%1$s”? It also leaves the setlists.</string>
     <string name="songs_delete_one_artist_confirm">Delete “%1$s” by %2$s? It also leaves the setlists.</string>
     <string name="set_remove_one_confirm">Take “%1$s” out of this setlist? It stays in the library.</string>
+    <plurals name="songs_deleted">
+        <item quantity="one">%d song deleted</item>
+        <item quantity="other">%d songs deleted</item>
+    </plurals>
     <plurals name="songs_delete_many_confirm">
         <item quantity="one">Delete %d song? It also leaves the setlists.</item>
         <item quantity="other">Delete %d songs? They also leave the setlists.</item>

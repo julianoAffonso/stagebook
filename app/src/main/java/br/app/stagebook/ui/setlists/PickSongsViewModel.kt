@@ -47,6 +47,7 @@ data class PickSongsUiState(
     val setItems: List<String> = emptyList(),   // the setlist's songs, in its order
     val tags: List<String> = emptyList(),
     val chosenTags: Set<String> = emptySet(),
+    val groups: List<br.app.stagebook.ui.songs.SongGroupUi> = emptyList(),   // the A to Z groups of these rows (none: a plain list), as the song list's
 ) {
     /** Something checked or unchecked that the setlist doesn't have yet. */
     val changed: Boolean get() = selectedCount > 0 || removedCount > 0
@@ -86,7 +87,12 @@ class PickSongsViewModel @Inject constructor(
                 fact?.meta?.key.orEmpty(), fact?.meta?.tempo ?: 0, fact?.meta?.capo ?: 0, fact?.hasTrack == true,
             )
         }
-        PickSongsUiState(setName = set?.name.orEmpty(), rows = rows, inSetCount = set?.items?.size ?: 0, tags = all, chosenTags = kept, setItems = set?.items.orEmpty())
+        // the same letters as the song list: with a pedal on, the keyboard may not come up, and the index is the way to a song
+        val grouped = br.app.stagebook.domain.SongGroups.group(rows) { br.app.stagebook.domain.SongGroups.letter(it.title) }
+        PickSongsUiState(
+            setName = set?.name.orEmpty(), rows = grouped.rows, inSetCount = set?.items?.size ?: 0, tags = all, chosenTags = kept, setItems = set?.items.orEmpty(),
+            groups = grouped.groups.map { br.app.stagebook.ui.songs.SongGroupUi(it.letter, it.first) },
+        )
     }.flowOn(kotlinx.coroutines.Dispatchers.Default)   // the search and the tags off the screen's thread, as the song list does
 
     val uiState: StateFlow<PickSongsUiState> = combine(filtered, selected, removed) { f, sel, gone ->
@@ -146,6 +152,9 @@ class PickSongsViewModel @Inject constructor(
     }
 
     fun dismissLimit() { _limit.value = false }
+
+    /** The songs of the setlist unchecked here stay in it after all ("Taken out: N · Undo"). */
+    fun undoRemoved() { savedStateHandle[KEY_REMOVED] = ArrayList<String>() }
 
     fun confirm() = confirmPending()
 

@@ -31,6 +31,13 @@ import kotlinx.coroutines.withContext
  * accepted) and the send to the band (nearby on Wi-Fi, the others over the internet). It was copied in both view
  * models (audit 30/10); each one now only says what goes.
  */
+/**
+ * What a send to the band came to: [wifi] devices on this Wi-Fi stored it now; [queued] went to the internet queue, which
+ * each one reads when they open the app. The app can't tell who is online over the internet, so the two are never added
+ * up into "sent to N" (show of 12/12: the message said everyone had it and nobody did).
+ */
+data class BandSent(val wifi: Int, val queued: Int)
+
 class ShareSender(
     private val scope: CoroutineScope,
     repository: LibraryRepository,
@@ -54,9 +61,9 @@ class ShareSender(
         if (members.isNotEmpty() && (lan.isNotEmpty() || net)) members.size else 0
     }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    private val bandSent = Channel<Int>(Channel.BUFFERED)
-    /** How many band devices got the last send (0 = nobody got it). */
-    val bandResult: Flow<Int> = bandSent.receiveAsFlow()
+    private val bandSent = Channel<BandSent>(Channel.BUFFERED)
+    /** What the last send to the band came to (both 0 = nobody got it). */
+    val bandResult: Flow<BandSent> = bandSent.receiveAsFlow()
 
     private var joinsJob: Job? = null
 
@@ -100,21 +107,21 @@ class ShareSender(
      */
     fun sendBand(wifiOnly: Boolean = false, pkg: () -> Pair<ByteArray, List<SetlistCloud.SharedSong>>?) {
         scope.launch {
-            val (list, songs) = pkg() ?: return@launch bandSent.send(0)   // nothing to send is also an answer
+            val (list, songs) = pkg() ?: return@launch bandSent.send(BandSent(0, 0))   // nothing to send is also an answer
             val lan = bandLink.send(list, songs)
             val net = if (!wifiOnly && connectivity.isOnline()) bandInternet.sendToBand(list, songs, lan) else 0
-            bandSent.send(lan.size + net)
+            bandSent.send(BandSent(lan.size, net))
         }
     }
 
     /** Several setlists to the band in one tap: one package each; the result is how many got them. */
     fun sendBandMany(wifiOnly: Boolean = false, packages: () -> List<Pair<ByteArray, List<SetlistCloud.SharedSong>>>) {
         scope.launch {
-            var reached = 0
+            var reached = BandSent(0, 0)
             for ((list, songs) in packages()) {
                 val lan = bandLink.send(list, songs)
                 val net = if (!wifiOnly && connectivity.isOnline()) bandInternet.sendToBand(list, songs, lan) else 0
-                reached = maxOf(reached, lan.size + net)
+                if (lan.size + net > reached.wifi + reached.queued) reached = BandSent(lan.size, net)
             }
             bandSent.send(reached)
         }

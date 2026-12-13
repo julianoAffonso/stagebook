@@ -59,6 +59,7 @@ fun FactoryResetDialog(onBackupFirst: () -> Unit, onReset: () -> Unit, onDismiss
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                br.app.stagebook.ui.components.WithOwnKeyboard { }
             }
         },
         confirmButton = {

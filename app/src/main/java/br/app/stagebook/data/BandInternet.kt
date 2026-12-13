@@ -6,6 +6,8 @@ import br.app.stagebook.domain.BandCrypto
 import br.app.stagebook.domain.BandProtocol
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -84,7 +86,26 @@ class BandInternet @Inject constructor(
         // the stage closed with an automatic sync put off: it runs now, once
         scope.launch { link.stageOpen.collect { open -> if (!open && syncDeferred.getAndSet(false)) sync(force = false) } }
         scope.launch { link.onlineMembers.collect { peers -> if (peers.isNotEmpty()) settleOnLan(peers) } }
+        // the show on screen, the app in front and nobody of the band on this Wi-Fi: what they send only comes over the
+        // internet, and that queue was read on app open alone, so a setlist sent during a show sat there until the
+        // end (show of 12/12). Read now and then, and only then: with someone on the Wi-Fi, or off stage, nothing runs
+        scope.launch {
+            kotlinx.coroutines.flow.combine(link.stageOpen, link.inFront, link.onlineMembers) { stage, front, peers -> stage && front && peers.isEmpty() }
+                .distinctUntilChanged()
+                .collectLatest { alone ->
+                    while (alone) {
+                        kotlinx.coroutines.delay(stagePollMs)
+                        if (trust.members.value.isEmpty() || !isOnline()) continue
+                        stagePolls.incrementAndGet()
+                        lock.withLock { runCatching { syncInternet(inboxOnly = true) } }
+                    }
+                }
+        }
     }
+
+    internal var stagePollMs = STAGE_POLL_MS
+    internal var isOnline: () -> Boolean = { connectivity.isOnline() }
+    internal val stagePolls = java.util.concurrent.atomic.AtomicInteger()   // looks at the queue during a show (the tests count them)
 
     private fun <T> load(key: String, ser: kotlinx.serialization.KSerializer<T>): List<T> =
         runCatching { json.decodeFromString(ListSerializer(ser), prefs.getString(key, null) ?: return emptyList()) }.getOrDefault(emptyList())
@@ -199,9 +220,13 @@ class BandInternet @Inject constructor(
         }
     }
 
-    private suspend fun syncInternet() {
-        recentCodes(myCodes().map { it.code to it.until }, now()).forEach { runCatching { checkAcks(it) } }
-        accepted().forEach { runCatching { cloud.ack(it.code) } }   // repeats the "ok" until the welcome arrives
+    // [inboxOnly]: the look during a show, one request per member: the 3 words' "ok"s and my own repeated "ok" wait for
+    // the app's next open
+    private suspend fun syncInternet(inboxOnly: Boolean = false) {
+        if (!inboxOnly) {
+            recentCodes(myCodes().map { it.code to it.until }, now()).forEach { runCatching { checkAcks(it) } }
+            accepted().forEach { runCatching { cloud.ack(it.code) } }   // repeats the "ok" until the welcome arrives
+        }
         val seenBefore = prefs.getStringSet(KEY_SEEN, emptySet()).orEmpty()
         val seen = seenBefore.toMutableSet()
         var out = outbox()
@@ -324,5 +349,6 @@ class BandInternet @Inject constructor(
         const val RESEND_AFTER_MS = 12L * 60 * 60 * 1000   // the service keeps it 12 h: no resending before that
         const val MAX_TRIES = 5
         const val MAX_SEEN = 300
+        const val STAGE_POLL_MS = 90_000L   // during a show with nobody on the Wi-Fi: little battery and data on a weak tablet
     }
 }

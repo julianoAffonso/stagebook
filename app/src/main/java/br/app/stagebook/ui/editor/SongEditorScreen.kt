@@ -888,14 +888,16 @@ private fun ChordDialog(onDone: (String) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.editor_chord_new)) },
         text = {
-            OutlinedTextField(
-                value = value,
-                onValueChange = { value = it.trim().take(12) },
-                singleLine = true,
-                isError = value.isNotEmpty() && !ok,
-                supportingText = { Text(stringResource(R.string.editor_chord_hint)) },
-                shape = MaterialTheme.shapes.small,
-            )
+            br.app.stagebook.ui.components.WithOwnKeyboard {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = { value = it.trim().take(12) },
+                    singleLine = true,
+                    isError = value.isNotEmpty() && !ok,
+                    supportingText = { Text(stringResource(R.string.editor_chord_hint)) },
+                    shape = MaterialTheme.shapes.small,
+                )
+            }
         },
         confirmButton = { TextButton(onClick = { onDone(value) }, enabled = ok) { Text(stringResource(R.string.editor_chord_insert)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
