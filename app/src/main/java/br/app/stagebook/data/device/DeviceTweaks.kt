@@ -98,6 +98,22 @@ object DeviceTweaks {
         }
     }
 
+    /**
+     * The on-screen keyboard also with a "physical keyboard" connected. A Bluetooth page pedal is a keyboard to Android,
+     * which then hides the on-screen one: the search and every other text field of the app could not be typed in with
+     * the pedal on (user, 13/12). An app cannot ask the keyboard to show in that case, the keyboard itself reads this
+     * setting. Not a switch: nobody wants a pedal and no way to type. Without the permission, or where the write is
+     * refused, nothing happens.
+     */
+    fun keyboardWithPedal(c: Context) {
+        if (!canWrite(c)) return
+        runCatching {
+            if (Settings.Secure.getString(c.contentResolver, SHOW_IME_WITH_HARD_KEYBOARD) != "1") Settings.Secure.putString(c.contentResolver, SHOW_IME_WITH_HARD_KEYBOARD, "1")
+        }
+    }
+
+    internal const val SHOW_IME_WITH_HARD_KEYBOARD = "show_ime_with_hard_keyboard"   // Settings.Secure's own name, hidden from apps
+
     /** Stagebook is free from battery saving (only Android can grant it, with the user's tap). */
     fun batteryFree(c: Context) = c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)
 
