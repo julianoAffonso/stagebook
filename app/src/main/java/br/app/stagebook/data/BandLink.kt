@@ -1,6 +1,7 @@
 package br.app.stagebook.data
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.stateIn
 import br.app.stagebook.domain.ShareCode
 import br.app.stagebook.domain.QrPayload
@@ -506,7 +507,10 @@ class BandLink @Inject constructor(
     }
 
     /** Is there a local network (Wi-Fi, cable or a hotspot)? The same rule as the screens ([Connectivity.onLocalNetwork]). */
-    fun onWifi(): Boolean = Connectivity.onLocalNetwork(context)
+    fun onWifi(): Boolean = localNetwork()
+
+    /** How the local network is read (the tests say there is one). */
+    internal var localNetwork: () -> Boolean = { Connectivity.onLocalNetwork(context) }
 
     private var searching = false
 
@@ -537,8 +541,19 @@ class BandLink @Inject constructor(
         server = socket
         serverJob = scope.launch {
             val session = BandSession(identity.hello())
+            var failures = 0
             while (isActive) {
-                val client = runCatching { socket.accept() }.getOrNull() ?: break
+                // a passing network error (a connection dropped half way) is not the end of the server: it used to leave the
+                // loop for good, announced and deaf, until the app was reopened (show of 12/12). A closed socket, or one
+                // that only fails, ends it, and the watchdog opens another
+                val client = try {
+                    socket.accept().also { failures = 0 }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    if (socket.isClosed || ++failures > RETRIES) break
+                    kotlinx.coroutines.delay(RETRY_MS)
+                    continue
+                }
                 // at most SESSIONS at once: a flood of connections from the Wi-Fi doesn't take every IO thread
                 if (!sessions.tryAcquire()) { runCatching { client.close() }; continue }
                 launch {
@@ -558,7 +573,38 @@ class BandLink @Inject constructor(
             }
         }
         beaconJob = scope.launch { beacon(socket.localPort) }
+        watchJob = scope.launch { watch() }
     }
+
+    // ---- watchdog (show of 12/12): the server and the beacon are made once in start(), and one that died with the app in
+    // front stayed dead until the app left the front and came back. Checked at the beacon's pace (a few fields read, no
+    // network); a part that is gone restarts the band, waiting longer each time it happens in a row ----
+    private var watchJob: Job? = null
+    internal var watchMs = BEACON_EVERY_MS   // the tests wait less
+    @Volatile private var revivals = 0
+
+    private fun alive(): Boolean = serverJob?.isActive == true && server?.isClosed == false && beaconJob?.isActive == true
+
+    private suspend fun watch() {
+        while (true) {
+            kotlinx.coroutines.delay(watchMs shl revivals.coerceAtMost(MAX_BACKOFF))
+            if (alive()) { revivals = 0; continue }
+            revivals++
+            revive()
+            return   // start() made a new watchdog
+        }
+    }
+
+    @Synchronized
+    private fun revive() {
+        if (!_running.value || alive()) return
+        stop()
+        update()
+    }
+
+    /** The sockets in use now, for the tests that close them from outside. */
+    internal val serverSocket: ServerSocket? get() = server
+    internal val presenceSocket: java.net.DatagramSocket? get() = beaconSocket
 
     private fun stop() {
         stopSearch()
@@ -566,6 +612,7 @@ class BandLink @Inject constructor(
         runCatching { server?.close() }
         server = null
         serverJob?.cancel()
+        watchJob?.cancel()
         beaconJob?.cancel()
         runCatching { beaconSocket?.close() }
         beaconSocket = null
@@ -595,9 +642,18 @@ class BandLink @Inject constructor(
             if (!_running.value) return@coroutineScope
             launch {
                 val buf = ByteArray(512)
+                var failures = 0
                 while (isActive) {
                     val packet = java.net.DatagramPacket(buf, buf.size)
-                    runCatching { socket.receive(packet) }.getOrElse { break }
+                    // one error reading is tried again; the socket closed, or failing every time, ends the listening
+                    try {
+                        socket.receive(packet)
+                        failures = 0
+                    } catch (e: Exception) {
+                        if (socket.isClosed || ++failures > RETRIES) break
+                        kotlinx.coroutines.delay(RETRY_MS)
+                        continue
+                    }
                     val parts = String(packet.data, 0, packet.length, Charsets.UTF_8).split('\n')
                     if (parts.size < 6 || parts[0] != BEACON_TAG) continue
                     val id = parts[1]
@@ -609,6 +665,9 @@ class BandLink @Inject constructor(
                     beaconSeen[id] = System.currentTimeMillis()
                     _peers.update { list -> if (list.any { it == peer }) list else (list.filterNot { it.id == id } + peer).sortedBy { it.name.lowercase() } }
                 }
+                // nobody listening: announcing alone showed this device to the others while it saw none of them. The
+                // beacon ends whole, and the watchdog starts it again
+                this@coroutineScope.cancel()
             }
             while (isActive) {
                 val msg = listOf(BEACON_TAG, identity.id, port, BandProtocol.VERSION, identity.appVersion, identity.name.value.replace('\n', ' '))
@@ -677,6 +736,9 @@ class BandLink @Inject constructor(
         const val BEACON_PORT = 47_810
         const val BEACON_EVERY_MS = 3_000L
         const val BEACON_GONE_MS = 12_000L
+        const val RETRIES = 5          // errors in a row before a loop gives its socket up
+        const val RETRY_MS = 200L
+        const val MAX_BACKOFF = 3      // the watchdog waits at most 8 times its pace
     }
 
     // went on stage: the search stops right away; left it, it comes back if the screen still needs it. Placed after all
