@@ -48,7 +48,10 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$HOME/.android/stagebook-release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
             > ~/.android/stagebook-release.properties
-      - run: ./gradlew --build-cache testDebugUnitTest lintDebug assembleRelease
+      # the topic the app's own errors go to (data/ErrorReports): out of the repository, like the key
+      - env:
+          STAGEBOOK_ERROR_TOPIC: ${{ secrets.STAGEBOOK_ERROR_TOPIC }}
+        run: ./gradlew --build-cache testDebugUnitTest lintDebug assembleRelease
       - name: Check signature and version
         id: version
         env:
