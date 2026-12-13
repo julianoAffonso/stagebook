@@ -81,6 +81,7 @@ fun TagsDialog(
                     )
                     TextButton(onClick = ::addTyped, enabled = typed.isNotBlank()) { Text(stringResource(R.string.tags_add)) }
                 }
+                WithOwnKeyboard { }
             }
         },
         confirmButton = {

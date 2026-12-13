@@ -814,6 +814,11 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">Nova e importar</string>
+    <string name="keyboard_shift">Maiúscula</string>
+    <string name="keyboard_erase">Apagar letra</string>
+    <string name="keyboard_space">Espaço</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_hide">Fechar o teclado</string>
     <string name="songs_build_set">Montar setlist</string>
     <string name="select_mode">Selecionar músicas</string>
     <string name="select_sets">Selecionar setlists</string>

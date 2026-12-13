@@ -789,6 +789,11 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">New and import</string>
+    <string name="keyboard_shift">Capital letter</string>
+    <string name="keyboard_erase">Erase</string>
+    <string name="keyboard_space">Space</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_hide">Hide the keyboard</string>
     <string name="songs_build_set">Build a setlist</string>
     <string name="select_mode">Select songs</string>
     <string name="select_sets">Select setlists</string>

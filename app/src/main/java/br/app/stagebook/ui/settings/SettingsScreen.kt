@@ -1584,15 +1584,17 @@ private fun SiteDialog(onDone: (ImportSite) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_site_add)) },
         text = {
-            OutlinedTextField(
-                value = address,
-                onValueChange = { address = it.trim() },
-                singleLine = true,
-                placeholder = { Text("www.site.com") },
-                isError = address.isNotEmpty() && url == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                shape = MaterialTheme.shapes.small,
-            )
+            br.app.stagebook.ui.components.WithOwnKeyboard {
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it.trim() },
+                    singleLine = true,
+                    placeholder = { Text("www.site.com") },
+                    isError = address.isNotEmpty() && url == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    shape = MaterialTheme.shapes.small,
+                )
+            }
         },
         confirmButton = { TextButton(onClick = { url?.let { onDone(ImportSite(ImportSiteRules.nameOf(it), it)) } }, enabled = url != null) { Text(stringResource(R.string.settings_site_add_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },

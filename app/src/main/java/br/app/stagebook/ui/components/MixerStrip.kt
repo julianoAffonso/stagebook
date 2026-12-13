@@ -184,7 +184,7 @@ fun MixerChannelEditor(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(channelTitle(first, pair)) },
-        text = { MixerChannelForm(first, strip, pair, canPair, output, outputs, onChange, onOutput) },
+        text = { WithOwnKeyboard { MixerChannelForm(first, strip, pair, canPair, output, outputs, onChange, onOutput) } },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mixer_done)) } },
     )
 }

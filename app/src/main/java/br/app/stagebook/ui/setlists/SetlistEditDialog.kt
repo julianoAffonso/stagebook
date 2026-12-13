@@ -87,6 +87,7 @@ fun SetlistEditDialog(
                     if (day.isNotEmpty()) IconButton(onClick = { day = "" }) { Icon(AppIcons.Close, stringResource(R.string.sets_date_clear)) }
                     IconButton(onClick = { picking = true }) { Icon(AppIcons.Edit, stringResource(R.string.sets_date_pick)) }
                 }
+                br.app.stagebook.ui.components.WithOwnKeyboard { }
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(typed.trim(), day); onDismiss() }) { Text(stringResource(R.string.action_ok)) } },

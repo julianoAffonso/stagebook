@@ -161,7 +161,16 @@ class MainActivity : ComponentActivity() {
                 val quiet = StageGate.quiet(onStage, stageInView, menuOpen || attend)
                 // answered (or gone): the next one waits again
                 androidx.compose.runtime.LaunchedEffect(requests.size + webRequests.size) { if (requests.isEmpty() && webRequests.isEmpty()) stageGate.setAttend(false) }
-                CompositionLocalProvider(LocalPedalInput provides pedal, br.app.stagebook.data.LocalEditorQueue provides editorQueue, br.app.stagebook.ui.drawer.LocalWaitingRequests provides (requests.size + webRequests.size), br.app.stagebook.ui.drawer.LocalAttendRequest provides { stageGate.setAttend(true) }) { StagebookNavHost(offer, updateActions, conduct.openSong, conduct.followingSong, codes, stageGate.playing, br.app.stagebook.data.InstallResults.notices, files, resume, pdfs, pages) }
+                CompositionLocalProvider(LocalPedalInput provides pedal, br.app.stagebook.data.LocalEditorQueue provides editorQueue, br.app.stagebook.ui.drawer.LocalWaitingRequests provides (requests.size + webRequests.size), br.app.stagebook.ui.drawer.LocalAttendRequest provides { stageGate.setAttend(true) }) {
+                    // the app's own keyboard under everything, taking its room from the screen as Android's does: only with
+                    // a physical keyboard (a page pedal) connected and a text field in focus (OwnKeyboardHost)
+                    androidx.compose.foundation.layout.Column {
+                        androidx.compose.foundation.layout.Box(with(this) { androidx.compose.ui.Modifier.weight(1f) }) {
+                            StagebookNavHost(offer, updateActions, conduct.openSong, conduct.followingSong, codes, stageGate.playing, br.app.stagebook.data.InstallResults.notices, files, resume, pdfs, pages)
+                        }
+                        br.app.stagebook.ui.components.OwnKeyboardHost()
+                    }
+                }
                 if (askRecord.value) {
                     br.app.stagebook.ui.components.ConfirmDialog(
                         androidx.compose.ui.res.stringResource(R.string.usb_record_why),
