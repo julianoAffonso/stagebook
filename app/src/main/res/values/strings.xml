@@ -212,6 +212,10 @@
     <!-- pick songs -->
     <string name="pick_screen_title">Add songs</string>
     <string name="pick_title">Songs</string>
+    <plurals name="pick_taken_out">
+        <item quantity="one">Taken out: %1$d song</item>
+        <item quantity="other">Taken out: %1$d songs</item>
+    </plurals>
     <string name="pick_add_short">Add (%1$d)</string>
 
     <!-- QR -->
@@ -785,6 +789,7 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">New and import</string>
+    <string name="songs_build_set">Build a setlist</string>
     <string name="select_mode">Select songs</string>
     <string name="select_sets">Select setlists</string>
     <string name="import_sync_band">Sync with the band</string>
@@ -1213,6 +1218,10 @@
     <string name="songs_delete_one_confirm">Delete “%1$s”? It also leaves the setlists.</string>
     <string name="songs_delete_one_artist_confirm">Delete “%1$s” by %2$s? It also leaves the setlists.</string>
     <string name="set_remove_one_confirm">Take “%1$s” out of this setlist? It stays in the library.</string>
+    <plurals name="songs_deleted">
+        <item quantity="one">%d song deleted</item>
+        <item quantity="other">%d songs deleted</item>
+    </plurals>
     <plurals name="songs_delete_many_confirm">
         <item quantity="one">Delete %d song? It also leaves the setlists.</item>
         <item quantity="other">Delete %d songs? They also leave the setlists.</item>

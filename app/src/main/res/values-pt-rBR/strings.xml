@@ -226,6 +226,11 @@
     <!-- escolher músicas -->
     <string name="pick_screen_title">Adicionar músicas</string>
     <string name="pick_title">Músicas</string>
+    <plurals name="pick_taken_out">
+        <item quantity="one">Tirada: %1$d música</item>
+        <item quantity="many">Tiradas: %1$d músicas</item>
+        <item quantity="other">Tiradas: %1$d músicas</item>
+    </plurals>
     <string name="pick_add_short">Adicionar (%1$d)</string>
 
     <!-- QR -->
@@ -809,6 +814,7 @@
     </plurals>
     <string name="pdf_import_refused">%1$s: %2$s</string>
     <string name="add_menu">Nova e importar</string>
+    <string name="songs_build_set">Montar setlist</string>
     <string name="select_mode">Selecionar músicas</string>
     <string name="select_sets">Selecionar setlists</string>
     <string name="import_sync_band">Sincronizar com a banda</string>
@@ -1264,6 +1270,11 @@
     <string name="songs_delete_one_confirm">Apagar “%1$s”? Ela sai também dos setlists.</string>
     <string name="songs_delete_one_artist_confirm">Apagar “%1$s”, de %2$s? Ela sai também dos setlists.</string>
     <string name="set_remove_one_confirm">Tirar “%1$s” deste setlist? Ela continua na biblioteca.</string>
+    <plurals name="songs_deleted">
+        <item quantity="one">%d música apagada</item>
+        <item quantity="many">%d músicas apagadas</item>
+        <item quantity="other">%d músicas apagadas</item>
+    </plurals>
     <plurals name="songs_delete_many_confirm">
         <item quantity="one">Apagar %d música? Ela sai também dos setlists.</item>
         <item quantity="many">Apagar %d músicas? Elas saem também dos setlists.</item>

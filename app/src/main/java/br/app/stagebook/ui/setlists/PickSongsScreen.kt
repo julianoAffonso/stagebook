@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
@@ -80,8 +82,10 @@ fun PickSongsRoute(onDone: () -> Unit, viewModel: PickSongsViewModel = hiltViewM
         uiState = uiState,
         query = query,
         onQueryChange = { query = it },
-        // checked one: the search clears (with the keyboard open) for the next song
-        onToggle = { if (viewModel.toggle(it)) query = "" },
+        // the search stays as it is: cleared at each check, the list jumped back whole and the song just checked left the
+        // screen (user, 13/12: a band member lost his place at every song)
+        onToggle = { viewModel.toggle(it) },
+        onUndoRemoved = viewModel::undoRemoved,
         onConfirm = { viewModel.confirm(); onDone() },
         onBack = leave,
         onTagsChange = viewModel::onTagsChange,
@@ -98,6 +102,8 @@ fun PickSongsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onTagsChange: (Set<String>) -> Unit = {},
+    onUndoRemoved: () -> Unit = {},
+    indexPinned: Boolean = false,   // screenshots and tests: the A to Z index shows without a scroll
 ) {
     val wide = wideLists()
     Scaffold(
@@ -134,11 +140,26 @@ fun PickSongsScreen(
                     query, onQueryChange, stringResource(R.string.songs_search), uiState.tags, uiState.chosenTags, onTagsChange,
                     Modifier.padding(bottom = Spacing.m),
                 )
+                // songs of the setlist unchecked here leave it when the screen is left: said while it can still be undone,
+                // not saved in silence (user, 13/12: a song left a setlist by a wrong tap)
+                if (uiState.removedCount > 0) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().padding(bottom = Spacing.s),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            androidx.compose.ui.res.pluralStringResource(R.plurals.pick_taken_out, uiState.removedCount, uiState.removedCount),
+                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                        )
+                        androidx.compose.material3.TextButton(onClick = onUndoRemoved) { Text(stringResource(R.string.action_undo)) }
+                    }
+                }
                 if (uiState.rows.isEmpty()) {
                     EmptyState(AppIcons.Search, stringResource(R.string.songs_not_found), "")
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(if (wide) Spacing.xs else Spacing.s), contentPadding = PaddingValues(bottom = Spacing.m)) {
-                        items(uiState.rows, key = { it.id }) { row ->
+                } else androidx.compose.foundation.layout.Box {
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    val groups = uiState.groups
+                    val songRow: @Composable (PickRowUi) -> Unit = { row ->
                             SongListItem(
                                 title = row.title,
                                 subtitle = row.subtitle,
@@ -157,7 +178,36 @@ fun PickSongsScreen(
                                 titleLines = 1,
                                 gap = Spacing.s,
                             )
+                    }
+                    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(if (wide) Spacing.xs else Spacing.s), contentPadding = PaddingValues(bottom = Spacing.m)) {
+                        if (groups.isEmpty()) items(uiState.rows, key = { it.id }) { songRow(it) }
+                        // a letter before each group; the index at the edge counts on this order to find them
+                        else groups.forEachIndexed { g, group ->
+                            item(key = "letter:" + group.letter) { br.app.stagebook.ui.components.LetterHeader(group.letter) }
+                            val end = groups.getOrNull(g + 1)?.first ?: uiState.rows.size
+                            items(uiState.rows.subList(group.first, end), key = { it.id }) { songRow(it) }
                         }
+                    }
+                    if (groups.isNotEmpty()) {
+                        var held by androidx.compose.runtime.remember { mutableStateOf(false) }
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                        val letters = androidx.compose.runtime.remember(groups) { groups.map { it.letter } }
+                        val firsts = androidx.compose.runtime.remember(groups) { groups.map { it.first } }
+                        val onScreen by androidx.compose.runtime.remember(firsts) {
+                            androidx.compose.runtime.derivedStateOf {
+                                val items = listState.layoutInfo.visibleItemsInfo
+                                if (items.isEmpty()) IntRange.EMPTY else br.app.stagebook.ui.components.lettersOnScreen(firsts, items.first().index, items.last().index)
+                            }
+                        }
+                        br.app.stagebook.ui.components.LetterIndex(
+                            letters = letters,
+                            shown = br.app.stagebook.ui.components.rememberLetterIndexShown(listState, held) || indexPinned,
+                            // each header sits after the rows and the headers before it
+                            onLetter = { g -> groups.getOrNull(g)?.let { scope.launch { listState.scrollToItem(it.first + g) } } },
+                            onHeld = { held = it },
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.CenterEnd).offset(x = Spacing.m),
+                            onScreen = { onScreen },
+                        )
                     }
                 }
             }

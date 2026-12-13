@@ -131,6 +131,7 @@ fun SongsRoute(
         onSetTags = viewModel::setTags,
         tagsOf = viewModel::tagsOf,
         onDeleteMany = viewModel::deleteMany,
+        onUndoDelete = viewModel::undoDelete,
         onAddToSetlist = viewModel::addToSetlist,
         // the setlist the songs went into opens on the Setlists tab, being edited: the same place a setlist made there ends in
         onOpenSetlist = { id -> drawer?.editSetlist?.invoke(id) },
@@ -175,6 +176,7 @@ fun SongsScreen(
     // the tags of every chosen song, the ones the search hides included
     tagsOf: (ids: List<String>) -> List<List<String>> = { ids -> uiState.songs.filter { it.id in ids }.map { it.tags } },
     onDeleteMany: (List<String>) -> Unit = {},
+    onUndoDelete: () -> Unit = {},   // the songs just deleted come back
     onAddToSetlist: (ids: List<String>, setId: String?, newName: String, date: String) -> AddResult = { _, _, _, _ -> AddResult.Limit },
     onOpenSetlist: (setId: String) -> Unit = {},   // the setlist the checked songs went into, to go on with it
     pdfSizesOf: (List<String>) -> List<Long> = { emptyList() },   // the PDFs the chosen songs would carry: the internet says if they fit
@@ -335,7 +337,7 @@ fun SongsScreen(
                 }
             }
             // at the bottom, as SongbookPro: the + with what is new (a song, the imports) and the checklist that turns the boxes on
-            br.app.stagebook.ui.components.ListBottomBar(selecting, stringResource(R.string.select_mode), { pickMode = !pickMode; if (!pickMode) selected = emptyList() }) {
+            br.app.stagebook.ui.components.ListBottomBar(selecting, stringResource(R.string.select_mode), { pickMode = !pickMode; if (!pickMode) selected = emptyList() }, selectText = stringResource(R.string.songs_build_set)) {
                 br.app.stagebook.ui.share.AddMenuButton(
                     online, onScan, onReceiveCode, onNew = onNewSong, onPdfs = onImportPdfs, onPdfSites = onImportPdfSites, onSites = onImport, received = received, onReceived = onReceived,
                     onSync = onSync, internetOn = internetOn, localNet = localNet,
@@ -373,7 +375,12 @@ fun SongsScreen(
                 else stringResource(R.string.songs_delete_one_artist_confirm, shortName(only.title), shortName(only.subtitle))
             } else pluralStringResource(R.plurals.songs_delete_many_confirm, selected.size, selected.size),
             stringResource(R.string.action_delete),
-            { onDeleteMany(selected); selected = emptyList() },
+            {
+                // the question stays, and a wrong answer can still be taken back (user, 13/12: a song deleted by mistake)
+                val count = selected.size
+                onDeleteMany(selected); selected = emptyList()
+                message.show(res.getQuantityString(R.plurals.songs_deleted, count, count), long = true, action = res.getString(R.string.action_undo), onAction = onUndoDelete)
+            },
             { deletingMany = false },
         )
     }
