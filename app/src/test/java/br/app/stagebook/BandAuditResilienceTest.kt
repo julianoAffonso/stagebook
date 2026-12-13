@@ -239,6 +239,37 @@ class BandAuditResilienceTest {
         assertEquals(1, band.syncRuns.get())   // nothing was put off
     }
 
+    // ---- the queue is read during a show only with nobody on the Wi-Fi, the app in front and internet ----
+    @Test fun `during a show with nobody on the Wi-Fi the internet queue is read now and then`() {
+        val stage = br.app.stagebook.data.StageGate()
+        val l = testLink(repo = repo, identity = identity, trust = trust, stage = stage)
+        val cloud = SetlistCloud(repo, identity)
+        cloud.getHook = { emptyList() }
+        val band = BandInternet(context, cloud, trust, identity, BandInbox(context), br.app.stagebook.data.Connectivity(context), l)
+        band.stagePollMs = 50
+        band.isOnline = { true }
+        trust.add("so-offline", "Voz", VOICE.key)
+        try {
+            // off stage, or with the app behind: nothing
+            l.setForeground(true)
+            Thread.sleep(300)
+            assertEquals(0, band.stagePolls.get())
+            stage.enter()
+            await("the queue was read on stage") { band.stagePolls.get() >= 2 }
+            // the app left the front: it stops
+            l.setForeground(false)
+            Thread.sleep(200)
+            val then = band.stagePolls.get()
+            Thread.sleep(300)
+            assertEquals(then, band.stagePolls.get())
+            // no internet: not even tried
+            band.isOnline = { false }
+            l.setForeground(true)
+            Thread.sleep(300)
+            assertEquals(then, band.stagePolls.get())
+        } finally { l.setForeground(false); trust.remove("so-offline") }
+    }
+
     // ---- 5 and 6: the pair's inbox ----
     private val pairKey = ByteArray(32) { it.toByte() }
     private fun line(id: String, json: String) = """{"event":"message","id":"$id","message":"${ShareCode.encrypt(pairKey, json.toByteArray())}"}"""

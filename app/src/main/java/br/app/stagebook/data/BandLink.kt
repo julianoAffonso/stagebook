@@ -103,6 +103,7 @@ class BandLink @Inject constructor(
     /** The app came to the front / left it (MainActivity). In front, it follows Wi-Fi turning on and off. */
     fun setForeground(on: Boolean) {
         foreground = on
+        _inFront.value = on
         syncNetCallback()
         _wifi.value = onWifi()
         update()
@@ -129,6 +130,10 @@ class BandLink @Inject constructor(
         }
         return true
     }
+
+    private val _inFront = MutableStateFlow(false)
+    /** The app is in front ([BandInternet] looks at the queue during a show only then). */
+    val inFront: StateFlow<Boolean> = _inFront
 
     /** The band switch the collector has dealt with last (the tests wait for it to have seen a change). */
     @Volatile internal var seenOn: Boolean? = null
