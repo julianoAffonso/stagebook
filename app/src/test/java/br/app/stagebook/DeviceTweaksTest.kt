@@ -185,17 +185,4 @@ class DeviceTweaksTest {
         DeviceTweaks.set(app, DeviceTweak.USB_ROUTING, true)
         assertNull(Settings.Secure.getString(cr, "usb_audio_automatic_routing_disabled"))
     }
-
-    // a Bluetooth page pedal is a keyboard to Android, which hides the on-screen one: with the permission the app turns
-    // "show it anyway" on; without it nothing is written and nothing breaks
-    @Test fun `the on-screen keyboard stays with a pedal connected, only with the permission`() {
-        val key = br.app.stagebook.data.device.DeviceTweaks.SHOW_IME_WITH_HARD_KEYBOARD
-        android.provider.Settings.Secure.putString(app.contentResolver, key, "0")
-        shadowOf(app).denyPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
-        br.app.stagebook.data.device.DeviceTweaks.keyboardWithPedal(app)
-        org.junit.Assert.assertEquals("0", android.provider.Settings.Secure.getString(app.contentResolver, key))
-        shadowOf(app).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
-        br.app.stagebook.data.device.DeviceTweaks.keyboardWithPedal(app)
-        org.junit.Assert.assertEquals("1", android.provider.Settings.Secure.getString(app.contentResolver, key))
-    }
 }

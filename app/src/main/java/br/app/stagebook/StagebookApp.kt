@@ -34,7 +34,6 @@ class StagebookApp : Application() {
         backgroundScope(Dispatchers.IO).launch {
             repository.loaded.first { it }
             DeviceTweaks.ensure(this@StagebookApp, repository.library.value.look.playerMode)
-            DeviceTweaks.keyboardWithPedal(this@StagebookApp)
             br.app.stagebook.data.ErrorReports.flush()   // what an earlier crash left waiting
         }
         // the app was closed with the stage open (killed, crash): its Do not disturb doesn't stay on
