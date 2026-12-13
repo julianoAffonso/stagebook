@@ -930,10 +930,13 @@
     <string name="scan_create_other">Create another</string>
     <!-- share the setlist (QR, internet, band on the local network) -->
     <string name="share_title">Share</string>
-    <plurals name="share_band">
-        <item quantity="one">Send to the band (%1$d device)</item>
-        <item quantity="other">Send to the band (%1$d devices)</item>
+    <string name="share_band_send">Send to the band</string>
+    <plurals name="share_band_wifi_now">
+        <item quantity="one">%1$d on this Wi-Fi got it now.</item>
+        <item quantity="other">%1$d on this Wi-Fi got it now.</item>
     </plurals>
+    <string name="share_band_rest_queue">The others get it from the queue when they open the app.</string>
+    <string name="share_band_all_queue">Nobody on this Wi-Fi now. The band gets it from the queue when they open the app.</string>
     <string name="share_band_wifi_only">Only this Wi-Fi</string>
     <string name="share_band_wifi_only_hint">Nothing goes over the internet: band members on this Wi-Fi get it now, the others don\'t.</string>
     <string name="share_band_hint">Whoever is on this Wi-Fi gets it right away. The others get it online when they open the app, within 12 hours. Each one checks it before it comes in.</string>

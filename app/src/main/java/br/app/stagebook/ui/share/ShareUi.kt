@@ -150,16 +150,23 @@ fun AddMenuButton(
 
 /** Shows how many band devices got the send (or that nobody got it); [onShown] runs right after the message is shown. */
 @Composable
-fun BandResultMessage(results: kotlinx.coroutines.flow.Flow<Int>, onShown: () -> Unit = {}) {
+fun BandResultMessage(results: kotlinx.coroutines.flow.Flow<BandSent>, onShown: () -> Unit = {}) {
     val message = LocalAppMessage.current
     val resources = androidx.compose.ui.platform.LocalResources.current
     androidx.compose.runtime.LaunchedEffect(results) {
-        results.collect { n ->
-            val msg = if (n > 0) resources.getQuantityString(R.plurals.share_band_sent, n, n) else resources.getString(R.string.share_band_failed)
-            message.show(msg, long = true)
+        results.collect { sent ->
+            message.show(bandSentText(resources, sent), long = true)
             onShown()
         }
     }
+}
+
+/** The line after a send to the band: who has it now and who gets it later, never the two as one number. */
+internal fun bandSentText(resources: android.content.res.Resources, sent: BandSent): String = when {
+    sent.wifi > 0 && sent.queued > 0 -> resources.getQuantityString(R.plurals.share_band_wifi_now, sent.wifi, sent.wifi) + " " + resources.getString(R.string.share_band_rest_queue)
+    sent.wifi > 0 -> resources.getQuantityString(R.plurals.share_band_wifi_now, sent.wifi, sent.wifi)
+    sent.queued > 0 -> resources.getString(R.string.share_band_all_queue)
+    else -> resources.getString(R.string.share_band_failed)
 }
 
 /** What to do with the ready code: copy it or send it through a messaging app on the device (WhatsApp, email, SMS…). */
@@ -289,7 +296,8 @@ fun ShareOptions(
         // band on the network: arrives by itself for band members on this Wi-Fi (no words, no QR)
         if (band > 0) {
             ShareOption(
-                AppIcons.Group, pluralStringResource(R.plurals.share_band, band, band),
+                // no number: with internet it was every band member, on this Wi-Fi or not, and read as "N connected"
+                AppIcons.Group, stringResource(R.string.share_band_send),
                 if (!bandOk) stringResource(R.string.share_band_limit)
                 // the PDFs go to who is on this network; a band member far away gets the song through the internet without it
                 else if (pdfSizes.sum() > br.app.stagebook.domain.BandContent.PDF_PACKAGE_BYTES) stringResource(R.string.share_band_hint) + " " + stringResource(

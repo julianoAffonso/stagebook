@@ -969,11 +969,14 @@
     <string name="scan_create_other">Criar outro</string>
     <!-- compartilhar o setlist (QR, internet; a banda na rede local entra quando existir) -->
     <string name="share_title">Compartilhar</string>
-    <plurals name="share_band">
-        <item quantity="one">Mandar para a banda (%1$d aparelho)</item>
-        <item quantity="many">Mandar para a banda (%1$d aparelhos)</item>
-        <item quantity="other">Mandar para a banda (%1$d aparelhos)</item>
+    <string name="share_band_send">Enviar para a banda</string>
+    <plurals name="share_band_wifi_now">
+        <item quantity="one">%1$d no Wi-Fi recebeu agora.</item>
+        <item quantity="many">%1$d no Wi-Fi receberam agora.</item>
+        <item quantity="other">%1$d no Wi-Fi receberam agora.</item>
     </plurals>
+    <string name="share_band_rest_queue">Os outros recebem pela fila quando abrirem o app.</string>
+    <string name="share_band_all_queue">Ninguém neste Wi-Fi agora. A banda recebe pela fila quando abrir o app.</string>
     <string name="share_band_wifi_only">Só deste Wi-Fi</string>
     <string name="share_band_wifi_only_hint">Nada vai pela internet: quem está neste Wi-Fi recebe agora, os outros não.</string>
     <string name="share_band_hint">Quem está neste Wi-Fi recebe na hora. Os outros recebem pela internet quando abrirem o app, em até 12 horas. Cada um confere antes de entrar.</string>
