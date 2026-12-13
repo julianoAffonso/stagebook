@@ -56,6 +56,7 @@ Lyrics, chords and backing tracks in one app, to play live on Android. Solo or w
   stays on top only while the options it shows pass under it. Songs look the same everywhere
   (title, artist, key, BPM, capo, track), and the Songs list can show and sort them by **most and least played**. **What was played** (Settings → Library, and a tab of the editor on the computer) lists the songs of a period by day or by song with its count, and exports that as a spreadsheet (CSV). The song editor has two screens, **Data** and **Lyrics and chords**; deleting
   a song asks with its name. The app warns, on the band and over the internet, when someone is on another version.
+- **Hard to get lost:** build a setlist with check boxes (the Build a setlist button), a search that stays while you check, A to Z letters, and Undo for a song taken out of a setlist or deleted by mistake. Send to the band says who got it right away on Wi-Fi and who gets it later; in a long show the band on Wi-Fi reconnects by itself, and with nobody on the Wi-Fi the internet queue is read with the stage open too. With a Bluetooth pedal, the on-screen keyboard still shows on devices set up from a computer.
 - **Metronome**, lyrics and chords import from websites, **Now Playing** for OBS and Resolume, the song on a TV or projector (**external screen**: the same page as the stage, with or without chords, and the logo or your own image off stage)
   ([format](docs/now-playing.md)), backup to a `.stagebook` file (tap one in a chat, a download or the file manager
   and it opens in the app), an **editor on the computer** (in the browser, with setlists and breaks) and an **essential
@@ -250,6 +251,7 @@ Stagebook has no server of its own. It talks to these free public services only 
 | [MusicBrainz](https://musicbrainz.org) | artist and year of a song | title and artist; 1 request a second |
 | [Deezer API](https://developers.deezer.com/api) | suggested BPM and length | title and artist |
 | [ntfy.sh](https://ntfy.sh) | sending setlists, songs and PDFs by 3 words, band inbox | everything encrypted with the code's key |
+| [ntfy.sh](https://ntfy.sh) | a serious app error, sent by itself to the app's maker (only in builds made with the errors topic; a clone of the code sends nothing) | the error, the screen's name, the device model, the version and a small picture of the app's screen, which may show the lyrics that were open; not encrypted; up to 5 kept while offline |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | new versions of the app | nothing but the download request |
 | Google search and chord/score sites | the import browser, only the sites you open | what any browser sends |
 

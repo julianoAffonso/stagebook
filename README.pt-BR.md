@@ -58,6 +58,7 @@ Letra, cifra e backing track num app só, para tocar ao vivo no Android. Sozinho
   em todo lugar (título, artista, tom, BPM, capo, faixa), e a lista de Músicas mostra e ordena pelas **mais e menos tocadas**. **O que foi tocado** (Ajustes → Biblioteca, e uma aba do editor no computador) lista as músicas de um período por dia ou por música com a contagem, e exporta isso em planilha (CSV). O editor de música tem duas telas, **Dados** e **Letra e
   cifra**; apagar uma música pergunta com o nome dela. O app avisa, na banda e pela internet, quando alguém está em
   outra versão.
+- **Sem se perder:** montar setlist com as caixas de marcar (botão Montar setlist), busca que fica enquanto você marca, letras de A a Z, e Desfazer para música tirada do setlist ou apagada por engano. Enviar para a banda diz quem recebeu na hora pelo Wi-Fi e quem recebe depois; num show longo a banda no Wi-Fi se religa sozinha, e sem ninguém no Wi-Fi a fila da internet é lida também com o palco aberto. Música importada já chega com a tag Nacional ou Internacional (app em português). Com pedal Bluetooth, o teclado da tela continua aparecendo nos aparelhos preparados pelo computador.
 - **Metrônomo**, importação de letras e cifras pelos sites, **Now Playing** para OBS e Resolume, a música numa TV ou projetor (**tela externa**: a mesma página do palco, com ou sem cifra, e o logo ou uma imagem sua fora do palco)
   ([formato](docs/now-playing.pt-BR.md)), backup num arquivo `.stagebook` (toque num deles numa conversa, num download
   ou no gerenciador de arquivos e ele abre no app), um **editor no computador** (no navegador, com setlists e
@@ -252,6 +253,7 @@ Ajustes (o modo essencial desliga todos), e manda só o que cada um precisa:
 | [MusicBrainz](https://musicbrainz.org) | artista e ano da música | título e artista; 1 pedido por segundo |
 | [API do Deezer](https://developers.deezer.com/api) | BPM e duração sugeridos | título e artista |
 | [ntfy.sh](https://ntfy.sh) | enviar setlists, músicas e PDFs pelas 3 palavras, caixa da banda | tudo cifrado com a chave do código |
+| [ntfy.sh](https://ntfy.sh) | erro grave do app, enviado sozinho a quem faz o app (só nas versões feitas com o tópico de erros; um clone do código não envia nada) | o erro, o nome da tela, o modelo do aparelho, a versão e uma imagem pequena da tela do app, que pode mostrar a letra aberta; sem cifra; até 5 guardados sem internet |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | versões novas do app | só o pedido de download |
 | Busca do Google e sites de cifra e partitura | o navegador de importar, só nos sites que você abre | o que qualquer navegador manda |
 
