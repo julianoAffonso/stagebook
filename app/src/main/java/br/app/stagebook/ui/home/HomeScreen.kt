@@ -164,6 +164,8 @@ fun HomeScreen(
     if (listOpen && inbox.isNotEmpty()) {
         InboxDialog(inbox, onOpen = { listOpen = false; onOpenReceived(it) }, onDiscard = inboxVm::discard, onDismiss = { listOpen = false })
     }
+    // the gentle "buy me a coffee" card. On the list only, never while pinned beside the stage (a show is on)
+    if (!pinned) DonationCard()
 }
 
 /** Alert on open: what is off, as a list, and the link that goes straight to Settings → Essential mode. */
