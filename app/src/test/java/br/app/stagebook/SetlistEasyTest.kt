@@ -45,12 +45,12 @@ class SetlistEasyTest {
 
     private val songs = SongsUiState(loading = false, songs = listOf(SongRowUi("1", "Hazard", "Richard Marx"), SongRowUi("2", "Tempo Perdido", "Legião Urbana")), total = 2)
 
-    @Test fun `the song list says Montar setlist, and with it on a tap checks instead of opening the stage`() {
+    @Test fun `the song list has Selecionar músicas, and with it on a tap checks instead of opening the stage`() {
         val opened = ArrayList<String>()
         compose.setContent { StagebookTheme { SongsScreen(songs, "", {}, {}, {}, { id -> opened += id }) } }
         compose.onNodeWithText("Hazard").performClick()
         assertEquals("off, a tap opens the song as before", listOf("1"), opened)
-        compose.onNodeWithText("Montar setlist").performClick()
+        compose.onNodeWithContentDescription("Selecionar músicas").performClick()
         compose.onNodeWithText("Tempo Perdido").performClick()
         assertEquals("on, the tap only checks", listOf("1"), opened)
         compose.onNodeWithContentDescription("Adicionar ao setlist").assertExists()

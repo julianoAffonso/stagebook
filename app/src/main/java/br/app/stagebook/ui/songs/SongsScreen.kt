@@ -337,7 +337,7 @@ fun SongsScreen(
                 }
             }
             // at the bottom, as SongbookPro: the + with what is new (a song, the imports) and the checklist that turns the boxes on
-            br.app.stagebook.ui.components.ListBottomBar(selecting, stringResource(R.string.select_mode), { pickMode = !pickMode; if (!pickMode) selected = emptyList() }, selectText = stringResource(R.string.songs_build_set)) {
+            br.app.stagebook.ui.components.ListBottomBar(selecting, stringResource(R.string.select_mode), { pickMode = !pickMode; if (!pickMode) selected = emptyList() }) {
                 br.app.stagebook.ui.share.AddMenuButton(
                     online, onScan, onReceiveCode, onNew = onNewSong, onPdfs = onImportPdfs, onPdfSites = onImportPdfSites, onSites = onImport, received = received, onReceived = onReceived,
                     onSync = onSync, internetOn = internetOn, localNet = localNet,
