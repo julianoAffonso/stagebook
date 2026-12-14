@@ -328,6 +328,12 @@
     <string name="about_support">Support Stagebook</string>
     <string name="about_support_text">Stagebook is free and ad-free. If it helps your rehearsals and gigs, how about buying me a coffee? Any amount helps keep the app going and bring new features.</string>
     <string name="about_donate">Buy me a coffee</string>
+    <string name="donate_title">Enjoying Stagebook?</string>
+    <string name="donate_text">Stagebook is free and ad-free. If it helps at your gigs, how about buying me a coffee? Any amount helps keep the app going.</string>
+    <string name="donate_later">Not now</string>
+    <string name="donate_done">I donated</string>
+    <string name="donate_never">Don\'t show again</string>
+    <string name="donate_thanks">Thanks so much. Have a great show!</string>
     <string name="settings_update_installed">Version %1$s</string>
     <string name="settings_update_new_short">new version</string>
     <string name="settings_update_check">Check for updates</string>
@@ -794,7 +800,6 @@
     <string name="keyboard_space">Space</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_hide">Hide the keyboard</string>
-    <string name="songs_build_set">Build a setlist</string>
     <string name="select_mode">Select songs</string>
     <string name="select_sets">Select setlists</string>
     <string name="import_sync_band">Sync with the band</string>

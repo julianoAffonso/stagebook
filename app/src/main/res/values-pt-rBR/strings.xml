@@ -347,6 +347,12 @@
     <string name="about_support">Apoie o Stagebook</string>
     <string name="about_support_text">O Stagebook é gratuito e sem propaganda. Se ele ajuda nos seus ensaios e shows, que tal me pagar um café? Qualquer valor ajuda a manter o app e a trazer novidades.</string>
     <string name="about_donate">Pagar um café</string>
+    <string name="donate_title">Curtindo o Stagebook?</string>
+    <string name="donate_text">O Stagebook é gratuito e sem propaganda. Se ele ajuda nos seus shows, que tal me pagar um café? Qualquer valor ajuda a manter o app.</string>
+    <string name="donate_later">Agora não</string>
+    <string name="donate_done">Já doei</string>
+    <string name="donate_never">Não exibir mais</string>
+    <string name="donate_thanks">Valeu demais! Bom show.</string>
     <string name="settings_update_installed">Versão %1$s</string>
     <string name="settings_update_new_short">nova versão</string>
     <string name="settings_update_check">Procurar atualização</string>
@@ -819,7 +825,6 @@
     <string name="keyboard_space">Espaço</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_hide">Fechar o teclado</string>
-    <string name="songs_build_set">Montar setlist</string>
     <string name="select_mode">Selecionar músicas</string>
     <string name="select_sets">Selecionar setlists</string>
     <string name="import_sync_band">Sincronizar com a banda</string>

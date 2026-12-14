@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var trust: br.app.stagebook.data.BandTrust
     @Inject lateinit var receiveLinks: br.app.stagebook.data.ReceiveLinks
     @Inject lateinit var incomingFiles: br.app.stagebook.data.IncomingFiles
+    @Inject lateinit var donation: br.app.stagebook.data.DonationPrompt
     private val pedal = PedalInput()
 
     // receive links (user, 07/11): tapped in a message or left in the clipboard by the site; the screens open the
@@ -125,6 +126,7 @@ class MainActivity : ComponentActivity() {
         }
         if (repository.library.value.look.bandOn && trust.members.value.isNotEmpty() && needsLocalNetwork(this)) localNetwork.launch(LOCAL_NETWORK)
         if (savedInstanceState == null) openLink(intent)   // recreated: the link was already opened
+        if (savedInstanceState == null) donation.noteAppOpen()   // a fresh launch counts as one app open (donation card)
         val codes = receiveCodes.receiveAsFlow()
         val files = openedFiles.receiveAsFlow()
         val pdfs = openedPdfs.receiveAsFlow()

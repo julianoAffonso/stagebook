@@ -35,6 +35,7 @@ class AndroidBackupRulesTest {
     private val prefs = mapOf(
         "lingua" to true,
         "advanced" to false, "band" to false, "band_net" to false, "identity" to false, "norm" to false,
+        "donation" to false,   // this device's open count and the card's state: no use on another one
         "player" to false, "receive_links" to false, "resume_after_update" to false, "stage_quiet" to false,
         "setlist_pick" to false,   // the tags last used while adding songs to a setlist, by its id: nothing without that library
         "setlist_show" to false,   // what was played tonight on this device: no use on another one
