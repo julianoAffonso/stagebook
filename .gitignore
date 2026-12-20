@@ -20,3 +20,6 @@ local.properties
 CLAUDE.md
 /carga/
 .DS_Store
+
+# material de apoio local (capturas, testes, cargas, backups): não versionar
+/apoio/

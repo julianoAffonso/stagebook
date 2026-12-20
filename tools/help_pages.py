@@ -4,7 +4,7 @@
 The help (T07): docs/ajuda/ (Portuguese) and docs/help/ (English), one page each, built from the captures folder
 (tools/screenshots.sh) so every picture is the app as it is now. A screen that exists on phone and tablet gets a switch
 between the two (the reader sees their own device). Run again after tools/screenshots.sh.
-    tools/help_pages.py [captures folder]      (default: ~/Desktop/stagebook-capturas)
+    tools/help_pages.py [captures folder]      (default: ~/Desktop/stagebook/apoio/capturas)
 """
 import html
 import re
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CAPS = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / "Desktop/stagebook-capturas")
+CAPS = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / "Desktop/stagebook/apoio/capturas")
 OUT = {"pt-BR": ROOT / "docs/ajuda", "en": ROOT / "docs/help"}
 
 # (tablet capture, phone capture, caption pt, caption en); None = that device has no capture of this screen

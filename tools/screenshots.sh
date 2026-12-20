@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Captures folder (T39): every screenshot of the app, in Portuguese and in English, sorted by journey. Used to check
 # the screens and to build the help. Run again after any change to a feature, screen or text (mandate of 30/10).
-#   tools/screenshots.sh [destination]   (default: ~/Desktop/stagebook-capturas)
+#   tools/screenshots.sh [destination]   (default: ~/Desktop/stagebook/apoio/capturas)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DEST="${1:-$HOME/Desktop/stagebook-capturas}"
+DEST="${1:-$HOME/Desktop/stagebook/apoio/capturas}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
