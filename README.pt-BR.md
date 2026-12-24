@@ -169,6 +169,10 @@ os sites sugeridos são de partituras livres (domínio público ou licença aber
 O Stagebook é gratuito e sem propaganda. Se ele ajuda nos seus ensaios e shows, que tal me pagar um café no
 [Buy Me a Coffee](https://buymeacoffee.com/julianoaffonso)? Qualquer valor ajuda a manter o app.
 
+## Também de quem faz o Stagebook
+O [HXpad](https://hxpad.app.br/) edita o HX Stomp, da Line 6, num tablet ou celular Android, pelo cabo USB: blocos, presets,
+footswitches e backup. Grátis e sem cadastro.
+
 ## Traduzir
 O app sai em inglês e português do Brasil. Fala outro idioma e toca? O passo a passo está em
 [docs/TRANSLATING.pt-BR.md](docs/TRANSLATING.pt-BR.md). Não precisa saber programar. Outros idiomas vêm da comunidade, por pull

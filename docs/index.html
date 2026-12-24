@@ -73,6 +73,14 @@ h2 { font-size: clamp(32px, 6vw, 56px); line-height:1.06; letter-spacing:-0.02em
   .feature.flip { grid-template-columns: 7fr 5fr; }
   .feature.flip .text { order: 2; }
 }
+/* HXpad, the maker's other app, in its own colours */
+.sister { --accent:#CDBDFF; --on-accent:#1B1530; background: radial-gradient(90% 120% at 0% 0%, rgba(205,189,255,.14), transparent 60%), var(--surface);
+          border-radius: 28px; padding: clamp(28px, 5vw, 56px); margin-bottom: clamp(56px, 8vw, 96px); }
+.sister .name { display:flex; align-items:center; gap:12px; font-weight:700; margin:0 0 16px; }
+.sister .name img { width:44px; height:44px; border-radius:11px; }
+.sister h2 { font-size: clamp(28px, 4vw, 42px); }
+.sister .actions { justify-content:flex-start; }
+.sister .btn.primary:hover { background:#DED3FF; }
 
 /* band */
 .band-grid { display:grid; gap: 20px; margin-top: 40px; }
@@ -338,6 +346,26 @@ footer .copy { margin-left:auto; }
     <p class="fine"><span class="pt">Android 9 ou mais novo, celular e tablet.</span><span class="en">Android 9 and up, phone and tablet.</span></p>
   </div>
 </section>
+
+<section class="wrap" id="hxpad">
+  <div class="feature sister">
+    <div class="text">
+      <p class="name"><img src="hxpad/logo.svg" alt="" width="44" height="44">HXpad</p>
+      <h2><span class="pt">Toca com um HX Stomp?</span><span class="en">Play through an HX Stomp?</span></h2>
+      <p class="lead">
+        <span class="pt">O HXpad é o outro app de quem fez o Stagebook. Ligue o HX Stomp no USB do tablet ou do celular e mude blocos, presets e footswitches ali mesmo, sem computador. Também é grátis e sem cadastro.</span>
+        <span class="en">HXpad comes from the maker of Stagebook. Plug the HX Stomp into your tablet or phone by USB and change blocks, presets and footswitches right there, with no computer. It is free too, with no account.</span>
+      </p>
+      <div class="actions"><a class="btn primary" href="https://hxpad.app.br/"><span class="pt">Conhecer o HXpad</span><span class="en">See HXpad</span></a></div>
+      <p class="fine"><span class="pt">Projeto independente, sem ligação com a Line 6 nem com a Yamaha Guitar Group, dona da marca HX Stomp.</span><span class="en">An independent project, not affiliated with Line 6 or Yamaha Guitar Group, which owns the HX Stomp trademark.</span></p>
+    </div>
+    <div class="frame">
+      <img loading="lazy" src="hxpad/editor-en.jpg" data-pt="hxpad/editor-pt.jpg" width="1280" height="800"
+           alt="A preset open in HXpad on a tablet, with coloured blocks on the chain and the amp's controls below"
+           data-alt-pt="Um preset aberto no HXpad num tablet, com os blocos coloridos na cadeia e os controles do amp embaixo">
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -347,6 +375,7 @@ footer .copy { margin-left:auto; }
     <a href="https://github.com/julianoAffonso/stagebook">GitHub</a>
     <a href="https://github.com/julianoAffonso/stagebook/releases"><span class="pt">Versões</span><span class="en">Releases</span></a>
     <a href="https://github.com/julianoAffonso/stagebook/blob/main/LICENSE.md"><span class="pt">Licença</span><span class="en">License</span></a>
+    <a href="https://hxpad.app.br/">HXpad</a>
     <span class="copy">Stagebook · stagebook.app.br</span>
   </div>
 </footer>
