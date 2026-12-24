@@ -196,6 +196,7 @@ private val allItems: List<SettingsItem> by lazy {
         item("about_credits", A, R.string.about_credits, R.string.about_credits, R.string.about_services_text, R.string.kw_credits),
         item("about_code", A, R.string.about_open_source, R.string.about_see_code, R.string.about_open_source_text, R.string.kw_code),
         item("about_support", A, R.string.about_support, R.string.about_support, R.string.about_support_text, R.string.kw_support),
+        item("about_hxpad", A, R.string.about_hxpad, R.string.about_hxpad, kw = R.string.kw_hxpad),
     )
 }
 
