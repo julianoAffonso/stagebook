@@ -2193,6 +2193,8 @@ private fun AboutDetail(uiState: SettingsUiState, actions: SettingsActions) {
             ActionButton(stringResource(R.string.about_donate), { actions.onOpenLink(AppLinks.DONATE) }, Modifier.settingsItem("about_support"), icon = AppIcons.Coffee, tone = ButtonTone.Tonal)
         }
     }
+    // the maker's other app, one quiet row after everything about this one
+    ActionButton(stringResource(R.string.about_hxpad), { actions.onOpenLink(AppLinks.HXPAD) }, Modifier.settingsItem("about_hxpad"), icon = AppIcons.Public, tone = ButtonTone.Quiet)
 }
 
 private val previewState = SettingsUiState(

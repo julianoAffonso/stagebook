@@ -328,6 +328,7 @@
     <string name="about_support">Support Stagebook</string>
     <string name="about_support_text">Stagebook is free and ad-free. If it helps your rehearsals and gigs, how about buying me a coffee? Any amount helps keep the app going and bring new features.</string>
     <string name="about_donate">Buy me a coffee</string>
+    <string name="about_hxpad">Same maker: HXpad, for the HX Stomp</string>
     <string name="donate_title">Enjoying Stagebook?</string>
     <string name="donate_text">Stagebook is free and ad-free. If it helps at your gigs, how about buying me a coffee? Any amount helps keep the app going.</string>
     <string name="donate_later">Not now</string>
@@ -1379,6 +1380,7 @@
     <string name="kw_privacy">privacidade dados privacy data</string>
     <string name="kw_code">código fonte github code source github</string>
     <string name="kw_support">apoiar doar contribuir support donate contribute</string>
+    <string name="kw_hxpad">hxpad hx stomp pedaleira multi-effects</string>
     <string name="hide_chords">Lyrics only hides the chords</string>
     <string name="hide_extras">Only with Metronome and chord extras on</string>
     <string name="hide_player">Only with the player on</string>
