@@ -5,14 +5,14 @@
 #                                            lyrics, which must never show up; "textos-inteiro" shows everything)
 #   tools/screen.sh SERIAL tocar "Settings"    taps the first element whose text or description contains it
 #   tools/screen.sh SERIAL tem "Save"          exits 0 if the text is on screen, 1 if not
-#   tools/screen.sh SERIAL print NAME          saves the screenshot to ~/Desktop/stagebook-teste/NAME.png
+#   tools/screen.sh SERIAL print NAME          saves the screenshot to ~/Desktop/stagebook/apoio/teste/NAME.png
 #   tools/screen.sh SERIAL abrir | fechar      opens or closes Stagebook
 set -uo pipefail
 [ $# -ge 2 ] || { sed -n '2,7p' "$0"; exit 1; }
 S=$1; CMD=$2; ARG=${3:-}
 ADB=${ADB:-adb}
 PKG=br.app.stagebook
-PROVAS="$HOME/Desktop/stagebook-teste"
+PROVAS="$HOME/Desktop/stagebook/apoio/teste"
 
 dump() {
     "$ADB" -s "$S" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || { echo "could not read the screen (device disconnected?)" >&2; exit 2; }

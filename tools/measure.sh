@@ -3,13 +3,13 @@
 # threads, and at the end frames (gfxinfo), temperature and battery. Phase D of the device test (CPU and RAM).
 #   tools/measure.sh <serial> <scenario> <seconds> [label]
 # The scenario is only a name for the files: set it up on the device first (screen, essential mode on or off).
-# Output: ~/stagebook-teste/medidas/<device>-<scenario>[-label].csv and a summary (mean, p95, peak) on screen and in .txt.
+# Output: ~/Desktop/stagebook/apoio/teste/medidas/<device>-<scenario>[-label].csv and a summary (mean, p95, peak) on screen and in .txt.
 set -euo pipefail
 SERIAL=${1:?serial}; SCENARIO=${2:?scenario}; SECS=${3:?seconds}; LABEL=${4:-}
 ADB=(adb -s "$SERIAL")
 PKG=br.app.stagebook
 DEV=$("${ADB[@]}" shell getprop ro.product.model | tr -d '\r' | tr ' ' '_')
-OUT="$HOME/stagebook-teste/medidas"; mkdir -p "$OUT"
+OUT="$HOME/Desktop/stagebook/apoio/teste/medidas"; mkdir -p "$OUT"
 BASE="$OUT/$DEV-$SCENARIO${LABEL:+-$LABEL}"
 PID=$("${ADB[@]}" shell pidof "$PKG" | tr -d '\r')
 [ -n "$PID" ] || { echo "the app is not open on the device"; exit 1; }

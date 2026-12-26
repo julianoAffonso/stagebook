@@ -12,7 +12,7 @@
 -dontwarn com.gemalto.jp2.**
 
 # No log on the devices (user, 13/12: the Fire HD 10 is weak): every android.util.Log call leaves the release. A serious
-# error goes by itself to the maker's topic instead (data/ErrorReports). The audio engine's own lines (C, only when the
+# error goes by itself to the maker instead (data/ErrorReports). The audio engine's own lines (C, only when the
 # USB interface opens or changes) are not touched here.
 -assumenosideeffects class android.util.Log {
     public static int v(...);
