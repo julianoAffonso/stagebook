@@ -232,12 +232,7 @@ class SetlistShowScreenTest {
         compose.onNodeWithText("Cancelar").assertIsDisplayed()
     }
 
-    @Test fun `from the stage's menu the Share sheet is already open`() {
-        screen(openShare = true)
-        compose.onNodeWithText("QR sem internet").assertIsDisplayed()
-    }
-
-    @Test fun `opened only to share, closing the sheet leaves the setlist's edit - and opened by the edit it stays`() {
+    @Test fun `from the stage's menu the Share sheet is already open, and closing the sheet leaves the setlist's edit - and opened by the edit it stays`() {
         screen(openShare = true)
         compose.onNodeWithText("QR sem internet").assertIsDisplayed()
         androidx.test.espresso.Espresso.pressBack()

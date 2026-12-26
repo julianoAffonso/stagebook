@@ -67,12 +67,7 @@ class ConductNoAnswerEndToEndTest {
 
     private fun lead() { leader.start("s1", "Show", songs, 0) }
 
-    @Test fun `one of two online didn't answer`() {
-        lead()
-        strip(1)
-    }
-
-    @Test fun `the person answers the next message and the strip stops saying it`() {
+    @Test fun `one of two online didn't answer - then answers the next message and the strip stops saying it`() {
         lead()
         strip(1)
         answering = setOf("a", "b")

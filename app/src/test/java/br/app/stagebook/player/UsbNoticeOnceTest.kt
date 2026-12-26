@@ -85,35 +85,11 @@ class UsbNoticeOnceTest {
         compose.waitUntil(br.app.stagebook.TEST_WAIT_MS) { shown() == lost }
     }
 
-    // audit 07/11: the note's own timer is cancelled when the notice changes; nothing then took the note off the footer
-    @Test fun `a short note leaves when the notice goes away, not ten seconds later`() {
-        val repo = LibraryRepository(context, CoroutineScope(SupervisorJob() + Dispatchers.IO))
-        runBlocking { withTimeout(br.app.stagebook.TEST_WAIT_MS) { repo.loaded.first { it } } }
-        val player = StagePlayer(context, repo)
-        val host = SnackbarHostState()
-        var note = ""
-        compose.setContent {
-            val scope = rememberCoroutineScope()
-            CompositionLocalProvider(LocalAppMessage provides remember { AppMessage(host, scope) }) {
-                val ui by player.ui.collectAsState()
-                note = rememberPlayerNote(ui.message, player::firstShow)
-            }
-        }
-        fun service(status: String) = compose.runOnIdle {
-            PlayerService.running = true
-            PlayerService.status = status
-            StagePlayer.onServiceChanged()
-        }
-        val ready = context.getString(R.string.player_usb_ready, "Interface")
-        service(ready)
-        compose.waitUntil(br.app.stagebook.TEST_WAIT_MS) { note == ready }
-        service("")   // the notice is gone a moment later: the footer must not keep the old one
-        compose.waitUntil(br.app.stagebook.TEST_WAIT_MS) { note == "" }
-    }
-
+    // audit 07/11: the note's own timer is cancelled when the notice changes; nothing then took the note off the footer: a
+    // short note leaves when the notice goes away, not ten seconds later.
     // user, 08/11: the stream closes after 10 s idle and the service clears the notice; on play the same "USB output" note
     // must show again, not be taken for the one already shown
-    @Test fun `the ready note shows again when the stream opens after sleeping`() {
+    @Test fun `the ready note leaves when the stream sleeps and shows again when it opens`() {
         val repo = LibraryRepository(context, CoroutineScope(SupervisorJob() + Dispatchers.IO))
         runBlocking { withTimeout(br.app.stagebook.TEST_WAIT_MS) { repo.loaded.first { it } } }
         val player = StagePlayer(context, repo)

@@ -77,6 +77,8 @@ android {
         unitTests.all { test ->
             // Robolectric with Compose dialogs and sheets outgrew the 512 MB default and died with OutOfMemoryError
             test.maxHeapSize = "2g"
+            // the classes go to several processes at once: half the cores, three at most (2 GB each)
+            test.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
             test.systemProperty("shots.lang", project.findProperty("shotsLang")?.toString().orEmpty())
             test.systemProperty("shots.dir", project.findProperty("shotsDir")?.toString().orEmpty())
             // a failed test says why in the CI log (it printed only the exception's class, and a test that fails only there had no clue)

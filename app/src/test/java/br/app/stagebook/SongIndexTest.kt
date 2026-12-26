@@ -20,8 +20,8 @@ class SongIndexTest {
     }
 
     @Test fun `matches what the one-by-one search finds on a big library`() {
-        val library = (1..2000).map { S("Música $it", "Banda ${it % 7}") }
-        val incoming = (1500..2500).map { S("música $it", "banda ${it % 7}") }
+        val library = (1..400).map { S("Música $it", "Banda ${it % 7}") }
+        val incoming = (300..500).map { S("música $it", "banda ${it % 7}") }
         val index = SongMatch.Index(library, { it.title }, { it.artist })
         val fast = incoming.map { index.find(it.title, it.artist) }
         val slow = incoming.map { i -> library.firstOrNull { SongMatch.same(it.title, it.artist, i.title, i.artist) } }

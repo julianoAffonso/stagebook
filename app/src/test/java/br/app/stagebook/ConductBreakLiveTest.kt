@@ -127,7 +127,7 @@ class ConductBreakLiveTest {
 
     @Test fun `zeroing the leader's break zeroes the follower's, running or paused`() {
         val p = Pair2().onBreak()
-        Thread.sleep(1_200)   // longer than the tolerance for a break told again
+        Thread.sleep(300)   // longer than BandConduct.SAME_REST_MS, in which the leader takes it for the same break told again
         p.followerClock += 44 * 60_000   // 44 minutes on the break, as in the device test
         assertTrue(p.following().breakTimer!!.elapsed(p.followerClock) >= 44 * 60_000)
         p.told { p.vm.resetBreak() }
