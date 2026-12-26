@@ -43,11 +43,13 @@ class WebEditorSongsTest {
 
     @Test fun `leaving the app does not wait behind a restore or upload holding the editor's lock`() {
         val holding = java.util.concurrent.CountDownLatch(1)
-        val busy = Thread { synchronized(api) { holding.countDown(); Thread.sleep(3_000) } }.apply { start() }
+        val release = java.util.concurrent.CountDownLatch(1)
+        val busy = Thread { synchronized(api) { holding.countDown(); release.await(3, java.util.concurrent.TimeUnit.SECONDS) } }.apply { start() }
         holding.await()
         val started = System.nanoTime()
         api.clear()
         val ms = (System.nanoTime() - started) / 1_000_000
+        release.countDown()
         busy.join()
         assertTrue("clear() waited $ms ms", ms < 1_000)
     }

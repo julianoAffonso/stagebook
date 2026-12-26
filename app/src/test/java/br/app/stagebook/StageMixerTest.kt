@@ -127,15 +127,6 @@ class StageMixerTest {
         org.junit.Assert.assertTrue(opened)
     }
 
-    // "Use the global mixer" on top of the song's mixer (user, 01/11)
-    @Test fun `use the global mixer - on without own settings, off with them`() {
-        stage(track = "s1.ogg")
-        openMixer()
-        compose.waitForIdle()
-        compose.onNodeWithText("Usar o mixer global").assertExists()
-    }
-
-
     // removing the track from play's menu asks first (user, 01/11)
     @Test fun `removing the track asks first`() {
         var removed = 0

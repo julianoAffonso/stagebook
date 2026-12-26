@@ -10,4 +10,7 @@ object AppLinks {
      * addresses only.
      */
     const val DONATE = "https://buymeacoffee.com/julianoaffonso"
+
+    /** The maker's other app, an editor for the HX Stomp; its site points back here. */
+    const val HXPAD = "https://hxpad.app.br"
 }

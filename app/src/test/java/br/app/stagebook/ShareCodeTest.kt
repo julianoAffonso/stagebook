@@ -16,7 +16,7 @@ class ShareCodeTest {
         val first = ShareCode.keys("11-agua-lua")
         assertTrue(first === ShareCode.keys("11-agua-lua"))
         assertNotEquals(first.topic, ShareCode.keys("12-agua-lua").topic)
-        (13..40).forEach { ShareCode.keys("$it-agua-lua") }   // more than it keeps
+        (13..27).forEach { ShareCode.keys("$it-agua-lua") }   // one more than the 16 it keeps, with the two above
         val again = ShareCode.keys("11-agua-lua")
         assertTrue(first !== again)                            // the oldest was let go...
         assertEquals(first.topic, again.topic)                  // ...and derives to the same thing

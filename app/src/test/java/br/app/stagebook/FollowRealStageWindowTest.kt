@@ -93,8 +93,8 @@ class FollowRealStageWindowTest {
         compose.waitForIdle()
     }
 
+    /** Only where nothing is to happen: the real follower's flows run on IO, so they get a moment to do what they must not. */
     private fun settle() {
-        // the real follower's flows run on IO: give them a moment, then let the screen catch up
         Thread.sleep(300)
         compose.waitForIdle()
         Thread.sleep(100)
@@ -108,16 +108,19 @@ class FollowRealStageWindowTest {
         assertEquals(song, follower.followingSong.value)
     }
 
-    private fun leaderOpens(index: Int) { leader.open(set, index); followerOn(ids[index]); settle() }
+    /** The band moves on while a window is open: the song waits for the window to close. */
+    private fun leaderOpens(index: Int) { leader.open(set, index); followerOn(ids[index]); until { gate.pending?.target == ids[index] } }
     private fun leaderBreak() { leader.rest(set, 0L); settle() }
     private fun openMetronome() { compose.onNodeWithContentDescription("Metrônomo").performClick(); compose.onNodeWithContentDescription("Mais devagar").assertExists() }
-    private fun closeWindow() { compose.onNodeWithContentDescription("Fechar").performClick(); settle() }
+    private fun closeWindow() { compose.onNodeWithContentDescription("Fechar").performClick() }
+    private fun until(what: () -> Boolean) { compose.waitUntil(TEST_WAIT_MS) { what() }; compose.waitForIdle() }
+    private fun reads(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun begin() {
         leader.start(set, "Show", items, 0)
         followerOn(ids[0])
         show()
-        settle()
+        until { reads("Letra Aaa") }
         compose.onNodeWithText("Letra Aaa", substring = true).assertExists()
     }
 
@@ -129,6 +132,7 @@ class FollowRealStageWindowTest {
         compose.onAllNodesWithText("Letra Bbb", substring = true).assertCountEquals(0)
         assertEquals(ids[1], gate.pending?.target)
         closeWindow()
+        until { reads("Letra Bbb") && gate.pending == null }
         compose.onNodeWithText("Letra Bbb", substring = true).assertExists()
         assertNull(gate.pending)
     }
@@ -139,6 +143,7 @@ class FollowRealStageWindowTest {
         leaderBreak()
         assertFalse(gate.breakHeld)
         closeWindow()
+        settle()
         compose.onAllNodesWithText("INTERVALO").assertCountEquals(0)
         assertFalse(gate.breakHeld)
     }
@@ -149,6 +154,7 @@ class FollowRealStageWindowTest {
         leaderBreak()
         leaderOpens(1)
         closeWindow()
+        until { reads("Letra Bbb") && gate.pending == null }
         compose.onNodeWithText("Letra Bbb", substring = true).assertExists()
         assertNull(gate.pending)
     }
@@ -159,6 +165,7 @@ class FollowRealStageWindowTest {
         leaderOpens(1)
         leaderOpens(2)
         closeWindow()
+        until { reads("Letra Ccc") && gate.pending == null }
         compose.onNodeWithText("Letra Ccc", substring = true).assertExists()
     }
 }
