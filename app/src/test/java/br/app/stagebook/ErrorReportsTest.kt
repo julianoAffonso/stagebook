@@ -171,4 +171,11 @@ class ErrorReportsTest {
         ErrorReports.flush()
         assertEquals("no connection: all wait", 2, queued())
     }
+
+    @Test fun `an error that comes while another is on its way goes right after it`() {
+        dir.mkdirs(); File(dir, "1.txt").writeText("one"); online = true
+        ErrorReports.post = { text, _ -> if (text == "one") File(dir, "2.txt").writeText("two"); sent += text; true }
+        ErrorReports.flush()
+        assertEquals(listOf("one", "two"), sent.toList()); assertEquals(0, queued())
+    }
 }
