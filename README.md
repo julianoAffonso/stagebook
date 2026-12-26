@@ -167,6 +167,10 @@ browser; the suggested sites hold free scores (public domain or open licence), a
 Stagebook is free and ad-free. If it helps your rehearsals and gigs, how about buying me a coffee on
 [Buy Me a Coffee](https://buymeacoffee.com/julianoaffonso)? Any amount helps keep the app going.
 
+## Also from the maker
+[HXpad](https://hxpad.app.br/) edits the Line 6 HX Stomp on an Android tablet or phone, over the USB cable: blocks, presets,
+footswitches and backup. Free, with no account.
+
 ## Translate
 The app ships in English and Brazilian Portuguese. Do you play and speak another language? The how-to is in
 [docs/TRANSLATING.md](docs/TRANSLATING.md). No coding needed. Other languages come from the community, by pull request

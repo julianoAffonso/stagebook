@@ -1278,10 +1278,12 @@ UI = {
     "pt-BR": {"title": "Ajuda do Stagebook", "lead": "Como usar cada parte do app.", "contents": "Nesta página",
               "tablet": "Tablet", "phone": "Celular", "other": "English", "other_href": "../help/", "lang": "pt-BR",
               "home": "Stagebook — página inicial", "repo": "Código do Stagebook no GitHub",
+              "also": 'Também de quem fez o Stagebook: <a href="https://hxpad.app.br/">HXpad</a>, para editar o HX Stomp no Android. Grátis.',
               "search": "Buscar na ajuda", "none": "Nada encontrado."},
     "en": {"title": "Stagebook help", "lead": "How to use each part of the app.", "contents": "On this page",
            "tablet": "Tablet", "phone": "Phone", "other": "Português", "other_href": "../ajuda/", "lang": "en",
            "home": "Stagebook — home page", "repo": "Stagebook source code on GitHub",
+           "also": 'Also from the maker of Stagebook: <a href="https://hxpad.app.br/">HXpad</a>, to edit the HX Stomp on Android. Free.',
            "search": "Search the help", "none": "Nothing found."},
 }
 
@@ -1309,6 +1311,7 @@ section + section { border-top: 1px solid var(--line); margin-top: 32px; }
 section a { color: var(--accent); }
 h2 { font-size: 24px; margin: 0 0 8px; color: var(--accent); text-wrap: balance; }
 h3 { font-size: 19px; margin: 28px 0 4px; }
+.also { color:var(--muted); margin:32px 0 0; }
 h4 { font-size: 16px; margin: 20px 0 4px; color: var(--muted); }
 section ul { margin: 4px 0 12px; padding-left: 20px; }
 section li { margin-bottom: 4px; }
@@ -1490,7 +1493,7 @@ def build(lang):
 <body>
 <header><a class="home" href="../" aria-label="{ui['home']}"><img src="../logo.png" alt=""></a><div><h1>{ui['title']}</h1><p class="lead">{ui['lead']}</p></div>
 <a class="repo" href="https://github.com/julianoAffonso/stagebook" aria-label="{ui['repo']}">GitHub</a><a class="lang" href="{ui['other_href']}">{ui['other']}</a></header>
-<div class="wrap"><nav class="toc"><input id="q" type="search" placeholder="{ui['search']}" aria-label="{ui['search']}" data-none="{ui['none']}" autocomplete="off"><div id="res" role="region" aria-live="polite"></div><div id="links"><b>{ui['contents']}</b>{''.join(toc)}</div></nav><main>{''.join(body)}</main></div>
+<div class="wrap"><nav class="toc"><input id="q" type="search" placeholder="{ui['search']}" aria-label="{ui['search']}" data-none="{ui['none']}" autocomplete="off"><div id="res" role="region" aria-live="polite"></div><div id="links"><b>{ui['contents']}</b>{''.join(toc)}</div></nav><main>{''.join(body)}<p class="also">{ui['also']}</p></main></div>
 <script>{JS}</script>
 </body></html>
 """
