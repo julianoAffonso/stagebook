@@ -45,7 +45,13 @@ class ErrorReportsTest {
     @After fun clean() { ErrorReports.post = realPost; dir.deleteRecursively() }
 
     private fun queued() = dir.listFiles { f -> f.name.endsWith(".txt") }?.size ?: 0
-    private fun fail(n: Int) = ErrorReports.background(IllegalStateException("boom $n").apply { stackTrace = arrayOf(StackTraceElement("Some", "where$n", "Some.kt", n)) })
+    private fun fail(n: Int) = report(IllegalStateException("boom $n").apply { stackTrace = arrayOf(StackTraceElement("Some", "where$n", "Some.kt", n)) })
+
+    // its own try at sending is over before the test goes on: still running, it would take the place of the test's flush
+    private fun report(error: Throwable) {
+        ErrorReports.background(error)
+        Thread.getAllStackTraces().keys.filter { it.name == "error-report" }.forEach { it.join() }
+    }
 
     @Test fun `offline it waits in the queue, online it goes and is deleted`() {
         fail(1)
@@ -98,25 +104,30 @@ class ErrorReportsTest {
         a.window.decorView.layout(0, 0, 1000, 2000)
         val images = CopyOnWriteArrayList<ByteArray?>()
         val copy = ErrorReports.copy
-        fun report(error: Throwable) {
-            thread { ErrorReports.background(error) }.join()
-            online = true; ErrorReports.flush(); online = false
-        }
+        fun send(error: Throwable) { thread { report(error) }.join() }
+        online = true
         ErrorReports.post = { _, image -> images += image?.readBytes(); true }
         ErrorReports.inFront(a)
         try {
             ErrorReports.copy = { _, b, _, done -> assertEquals(640, b.height); done(true) }
-            report(IllegalStateException("with"))
+            send(IllegalStateException("with"))
             assertTrue("a picture", (images.single()?.size ?: 0) > 0)
-            report(OutOfMemoryError("none after running out of memory"))
+            send(OutOfMemoryError("none after running out of memory"))
             assertNull(images[1])
             // one that cannot be had never holds the text
             ErrorReports.copy = { _, _, _, _ -> error("no surface") }
-            report(IllegalStateException("without"))
+            send(IllegalStateException("without"))
             assertEquals(3, images.size)
             assertNull(images[2])
             assertEquals("nothing is left behind", 0, dir.listFiles().orEmpty().size)
         } finally { ErrorReports.copy = copy; ErrorReports.inFront(null) }
+    }
+
+    @Test fun `what an app closed in the middle of a report left is put right`() {
+        dir.mkdirs(); File(dir, "1.new").writeText("whole"); File(dir, "1.part").writeText("half"); File(dir, "2.jpg").writeText("alone")
+        File(dir, "3.txt").writeText("three"); File(dir, "3.jpg").writeText("its own")
+        ErrorReports.setUp(dir, "an-address", "1", { true }, { true })
+        assertEquals(listOf("1.txt", "3.jpg", "3.txt"), dir.list().orEmpty().sorted())
     }
 
     @Test fun `the body is the JSON the relay takes, with and without a picture`() {

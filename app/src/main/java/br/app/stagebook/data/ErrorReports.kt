@@ -68,6 +68,11 @@ object ErrorReports {
 
     internal fun setUp(dir: File, relay: String, version: String, internetOn: () -> Boolean, online: () -> Boolean) {
         this.dir = dir; this.relay = relay; this.version = version; this.internetOn = internetOn; this.online = online
+        // what an app closed in the middle of a report left: the text is still good, half a picture is not, nor one with no text
+        for (f in dir.listFiles().orEmpty()) when {
+            f.name.endsWith(NEW) -> f.renameTo(File(dir, f.name.removeSuffix(NEW) + TEXT))
+            f.name.endsWith(PART) || f.name.endsWith(IMAGE) && !File(dir, f.name.removeSuffix(IMAGE) + TEXT).isFile && !File(dir, f.name.removeSuffix(IMAGE) + NEW).isFile -> f.delete()
+        }
         synchronized(seen) { seen.clear() }
     }
 
@@ -107,9 +112,11 @@ object ErrorReports {
             append("Quando: ").append(SimpleDateFormat("dd/MM HH:mm", Locale.ROOT).format(Date())).append("\n\n")
             append(trace)
         }.take(TEXT_CHARS)
-        File(d, name + TEXT).writeText(text)
+        // sent only when whole: the text takes its own name after the picture has
+        val written = File(d, name + NEW).apply { writeText(text) }
         // the window as it was, when it can still be had; never after running out of memory
-        if (error !is OutOfMemoryError) runCatching { capture(File(d, name + IMAGE)) }
+        if (error !is OutOfMemoryError) runCatching { capture(File(d, name + PART), File(d, name + IMAGE)) }
+        written.renameTo(File(d, name + TEXT))
         // only the newest stay: a weak tablet must not fill up with reports nobody got
         d.listFiles { f -> f.name.endsWith(TEXT) }?.sortedBy { it.name }?.dropLast(MAX_KEPT)?.forEach { old ->
             old.delete(); File(d, old.name.removeSuffix(TEXT) + IMAGE).delete()
@@ -120,7 +127,7 @@ object ErrorReports {
     // the app's own window, small, in a JPEG (no permission: it is the app's own; a dialog over it is another window and
     // is not in it). From any thread: most errors are caught away from the screen's. Whatever fails, there is no picture
     // and the text goes alone
-    private fun capture(to: File) {
+    private fun capture(part: File, to: File) {
         val window = front?.get()?.window ?: return
         val view = window.peekDecorView() ?: return
         if (view.width <= 0 || view.height <= 0) return
@@ -129,9 +136,9 @@ object ErrorReports {
         val thread = android.os.HandlerThread("error-report-image").also { it.start() }
         try {
             val done = CountDownLatch(1); val taken = AtomicBoolean(false)
-            copy(window, bitmap, android.os.Handler(thread.looper)) { ok -> if (ok) { compress(bitmap, to); taken.set(to.isFile) }; done.countDown() }
+            copy(window, bitmap, android.os.Handler(thread.looper)) { ok -> if (ok) taken.set(compress(bitmap, part)); done.countDown() }
             // waited for a moment: after a crash nothing runs later
-            if (!done.await(IMAGE_WAIT_MS, TimeUnit.MILLISECONDS) || !taken.get()) to.delete()
+            if (done.await(IMAGE_WAIT_MS, TimeUnit.MILLISECONDS) && taken.get()) part.renameTo(to) else part.delete()
         } finally { thread.quitSafely() }
     }
 
@@ -141,13 +148,8 @@ object ErrorReports {
 
     internal fun inFront(a: Activity?) { front = a?.let(::WeakReference) }
 
-    private fun compress(bitmap: Bitmap, to: File) {
-        try {
-            to.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, IMAGE_QUALITY, it) }
-        } catch (e: Throwable) {
-            to.delete()
-        }
-    }
+    private fun compress(bitmap: Bitmap, to: File): Boolean =
+        runCatching { to.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, IMAGE_QUALITY, it) } }.getOrDefault(false)
 
     /** The report in the form the relay takes (tools/error-relay/worker.js). */
     internal fun body(text: String, image: File?): ByteArray = org.json.JSONObject().put("text", text).apply {
@@ -175,6 +177,8 @@ object ErrorReports {
     private const val DIR = "error-reports"
     private const val TEXT = ".txt"
     private const val IMAGE = ".jpg"
+    private const val NEW = ".new"      // a text whose picture is still being taken
+    private const val PART = ".part"    // a picture not yet whole
     internal const val MAX_KEPT = 5
     private const val TRACE_LINES = 14
     private const val TEXT_CHARS = 3_000    // the relay takes no more
