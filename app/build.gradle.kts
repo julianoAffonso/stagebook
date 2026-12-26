@@ -22,11 +22,11 @@ val patch = (commits - MINOR_BASE).coerceAtLeast(0)
 
 // Signing key for published versions: it stays OUTSIDE the repository (the code is public). Without it, the release
 // isn't signed and can't be published. Losing the key = devices no longer accept updates.
-// The ntfy topic the app's own errors go to (data/ErrorReports): kept out of the repository, like the release key. A
-// build without it (a fork, a clone) sends nothing.
+// The address the app's own errors go to (data/ErrorReports, tools/error-relay). It is no secret, but it is given only to
+// the maker's builds: one without it (a fork, a clone) sends nothing.
 val errorsFile = file(System.getProperty("user.home") + "/.android/stagebook-errors.properties")
-val errorTopic: String = (if (errorsFile.exists()) Properties().apply { errorsFile.inputStream().use { load(it) } }.getProperty("topic") else null)
-    ?: System.getenv("STAGEBOOK_ERROR_TOPIC") ?: ""
+val errorRelay: String = (if (errorsFile.exists()) Properties().apply { errorsFile.inputStream().use { load(it) } }.getProperty("relay") else null)
+    ?: System.getenv("STAGEBOOK_ERROR_RELAY") ?: ""
 
 val releaseKey = Properties()
 val releaseKeyFile = file(System.getProperty("user.home") + "/.android/stagebook-release.properties")
@@ -42,7 +42,7 @@ android {
         targetSdk = 37
         versionCode = commits
         versionName = "0.$MINOR.$patch ($commit)"
-        manifestPlaceholders["errorTopic"] = errorTopic
+        manifestPlaceholders["errorRelay"] = errorRelay
     }
 
     signingConfigs {

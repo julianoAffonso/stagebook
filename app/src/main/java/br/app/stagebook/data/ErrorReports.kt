@@ -4,10 +4,8 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
-import android.os.Looper
 import java.io.File
 import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
@@ -15,23 +13,27 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The app's serious errors go, by themselves, to one ntfy topic the maker follows (user, 13/12: no screen, no button, no
- * Android share, no other service, no log). A crash, or an error a background service swallowed, is written to a small
- * queue with what was on the app's own window (a small JPEG, when it can be drawn) and sent at once or the next time
- * the app opens with internet; sent, it is deleted. The queue keeps the last [MAX_KEPT] only.
+ * The app's serious errors go, by themselves, to a relay of the maker's (user, 13/12: no screen, no button, no Android
+ * share, no log). The relay (tools/error-relay) passes them to the queue the maker follows; the queue's name is not
+ * here, where anyone could read it. A crash, or an error a background service swallowed, is written to a small queue
+ * with what was on the app's own window (a small JPEG, when it can be had) and sent at once or the next time the app
+ * opens with internet; sent, it is deleted. The queue keeps the last [MAX_KEPT] only.
  *
- * Nothing leaves without the topic (a build made without it), with the internet part of the app off (essential mode), or
- * offline. The text carries the error, the screen's name, the device and the version: never the library.
+ * Nothing leaves without the relay's address (a build made without it), with the internet part of the app off
+ * (essential mode), or offline. The text carries the error, the screen's name, the device and the version; the picture
+ * shows what was on that screen, a song's words with it. The library never goes.
  */
 object ErrorReports {
     /** The screen in view, as the navigation names it (set by the nav host). */
     @Volatile var screen: String = ""
 
     private var dir: File? = null
-    private var topic: String = ""
+    private var relay: String = ""
     private var version: String = ""
     private var internetOn: () -> Boolean = { true }
     private var online: () -> Boolean = { false }
@@ -42,11 +44,11 @@ object ErrorReports {
 
     fun start(app: Application, internetOn: () -> Boolean) {
         if (dir != null) return
-        topic = runCatching {
+        relay = runCatching {
             app.packageManager.getApplicationInfo(app.packageName, android.content.pm.PackageManager.GET_META_DATA).metaData?.getString(META).orEmpty()
         }.getOrDefault("")
-        if (topic.isEmpty()) return
-        setUp(File(app.noBackupFilesDir, DIR), topic, runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull().orEmpty(), internetOn) { Connectivity.isOnline(app) }
+        if (relay.isEmpty()) return
+        setUp(File(app.noBackupFilesDir, DIR), relay, runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull().orEmpty(), internetOn) { Connectivity.isOnline(app) }
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(a: Activity) { front = WeakReference(a) }
             override fun onActivityPaused(a: Activity) { if (front?.get() === a) front = null }
@@ -64,8 +66,8 @@ object ErrorReports {
         }
     }
 
-    internal fun setUp(dir: File, topic: String, version: String, internetOn: () -> Boolean, online: () -> Boolean) {
-        this.dir = dir; this.topic = topic; this.version = version; this.internetOn = internetOn; this.online = online
+    internal fun setUp(dir: File, relay: String, version: String, internetOn: () -> Boolean, online: () -> Boolean) {
+        this.dir = dir; this.relay = relay; this.version = version; this.internetOn = internetOn; this.online = online
         synchronized(seen) { seen.clear() }
     }
 
@@ -78,11 +80,11 @@ object ErrorReports {
     /** Sends what is waiting (app open, or right after an error that didn't close the app). Never on the main thread. */
     fun flush() {
         val d = dir ?: return
-        if (topic.isEmpty() || !internetOn() || !online() || !sending.compareAndSet(false, true)) return
+        if (relay.isEmpty() || !internetOn() || !online() || !sending.compareAndSet(false, true)) return
         try {
             for (text in d.listFiles { f -> f.name.endsWith(TEXT) }?.sortedBy { it.name }.orEmpty()) {
                 val image = File(d, text.name.removeSuffix(TEXT) + IMAGE).takeIf { it.isFile }
-                if (!post(text.readText(), image)) return   // still offline, or the service refused: the rest waits too
+                if (!post(text.readText(), image)) return   // still offline, or the relay takes no more now: the rest waits too
                 text.delete(); image?.delete()
             }
         } catch (_: Throwable) {
@@ -106,8 +108,8 @@ object ErrorReports {
             append(trace)
         }.take(TEXT_CHARS)
         File(d, name + TEXT).writeText(text)
-        // the window as it was, when it can still be drawn: on the main thread only, and never after running out of memory
-        if (error !is OutOfMemoryError && Looper.myLooper() == Looper.getMainLooper()) runCatching { capture(File(d, name + IMAGE)) }
+        // the window as it was, when it can still be had; never after running out of memory
+        if (error !is OutOfMemoryError) runCatching { capture(File(d, name + IMAGE)) }
         // only the newest stay: a weak tablet must not fill up with reports nobody got
         d.listFiles { f -> f.name.endsWith(TEXT) }?.sortedBy { it.name }?.dropLast(MAX_KEPT)?.forEach { old ->
             old.delete(); File(d, old.name.removeSuffix(TEXT) + IMAGE).delete()
@@ -115,69 +117,67 @@ object ErrorReports {
         return true
     }
 
-    // the app's own window, drawn small into a JPEG (no permission: it is the app drawing itself). Whatever fails, there
-    // is no picture and the text goes alone
+    // the app's own window, small, in a JPEG (no permission: it is the app's own; a dialog over it is another window and
+    // is not in it). From any thread: most errors are caught away from the screen's. Whatever fails, there is no picture
+    // and the text goes alone
     private fun capture(to: File) {
-        val view = front?.get()?.window?.decorView ?: return
+        val window = front?.get()?.window ?: return
+        val view = window.peekDecorView() ?: return
         if (view.width <= 0 || view.height <= 0) return
-        val scale = IMAGE_SIDE.toFloat() / maxOf(view.width, view.height)
-        val bitmap = Bitmap.createBitmap((view.width * scale).toInt().coerceAtLeast(1), (view.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.RGB_565)
+        val scale = minOf(1f, IMAGE_SIDE.toFloat() / maxOf(view.width, view.height))
+        val bitmap = Bitmap.createBitmap((view.width * scale).toInt().coerceAtLeast(1), (view.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val thread = android.os.HandlerThread("error-report-image").also { it.start() }
         try {
-            Canvas(bitmap).apply { scale(scale, scale) }.let(view::draw)
-        } catch (e: Throwable) {
-            bitmap.recycle()
-            return
-        }
-        // drawn on the screen's thread, written off it, and waited for a moment: after a crash nothing runs later
-        val writer = Thread({ compress(bitmap, to) }, "error-report-image")
-        writer.start()
-        writer.join(IMAGE_WAIT_MS)
+            val done = CountDownLatch(1); val taken = AtomicBoolean(false)
+            copy(window, bitmap, android.os.Handler(thread.looper)) { ok -> if (ok) { compress(bitmap, to); taken.set(to.isFile) }; done.countDown() }
+            // waited for a moment: after a crash nothing runs later
+            if (!done.await(IMAGE_WAIT_MS, TimeUnit.MILLISECONDS) || !taken.get()) to.delete()
+        } finally { thread.quitSafely() }
     }
+
+    /** what Android has on the screen for the window, scaled to the bitmap; the tests take its place */
+    internal var copy: (android.view.Window, Bitmap, android.os.Handler, (Boolean) -> Unit) -> Unit = { w, b, h, done ->
+        android.view.PixelCopy.request(w, b, { done(it == android.view.PixelCopy.SUCCESS) }, h) }
+
+    internal fun inFront(a: Activity?) { front = a?.let(::WeakReference) }
 
     private fun compress(bitmap: Bitmap, to: File) {
         try {
             to.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, IMAGE_QUALITY, it) }
         } catch (e: Throwable) {
             to.delete()
-        } finally { bitmap.recycle() }
+        }
     }
 
-    // one message on the topic: the text alone, or the picture as its attachment with the text in the headers
+    /** The report in the form the relay takes (tools/error-relay/worker.js). */
+    internal fun body(text: String, image: File?): ByteArray = org.json.JSONObject().put("text", text).apply {
+        if (image != null) put("image", java.util.Base64.getEncoder().encodeToString(image.readBytes()))
+    }.toString().toByteArray()
+
+    // true when the report is done with: taken, or one the relay will never take, which must not hold the others
     private fun send(text: String, image: File?): Boolean = runCatching {
-        val c = URL("$SERVER/$topic").openConnection() as HttpURLConnection
+        val c = URL(relay).openConnection() as HttpURLConnection
         try {
+            val body = body(text, image)
             c.connectTimeout = TIMEOUT_MS
             c.readTimeout = TIMEOUT_MS
+            c.requestMethod = "POST"
             c.doOutput = true
-            c.setRequestProperty("Title", header("Stagebook: " + text.lineSequence().first()))
-            c.setRequestProperty("Tags", "warning")
-            if (image == null) {
-                c.requestMethod = "POST"
-                c.outputStream.use { it.write(text.toByteArray()) }
-            } else {
-                c.requestMethod = "PUT"
-                c.setRequestProperty("Filename", "tela.jpg")
-                // a header is one line: ntfy reads "\n" written out as a line break
-                c.setRequestProperty("Message", header(text.take(HEADER_CHARS).replace("\\", "/").replace("\n", "\\n")))
-                c.outputStream.use { out -> image.inputStream().use { it.copyTo(out) } }
-            }
-            c.responseCode == 200
+            c.setRequestProperty("Content-Type", "application/json")
+            c.setFixedLengthStreamingMode(body.size)
+            c.outputStream.use { it.write(body) }
+            c.responseCode in DONE
         } finally { c.disconnect() }
     }.getOrDefault(false)
 
-    // a header takes plain ASCII only: anything else goes as RFC 2047, which ntfy reads
-    internal fun header(value: String): String =
-        if (value.all { it.code in 32..126 }) value else "=?UTF-8?B?" + java.util.Base64.getEncoder().encodeToString(value.toByteArray()) + "?="
-
-    private const val META = "br.app.stagebook.ERROR_TOPIC"
-    private const val SERVER = "https://ntfy.sh"
+    private const val META = "br.app.stagebook.ERROR_RELAY"
+    private val DONE = setOf(200, 400, 413)   // taken, or never to be taken
     private const val DIR = "error-reports"
     private const val TEXT = ".txt"
     private const val IMAGE = ".jpg"
     internal const val MAX_KEPT = 5
     private const val TRACE_LINES = 14
-    private const val TEXT_CHARS = 3_000    // under ntfy's 4 KB a message
-    private const val HEADER_CHARS = 1_500  // the text beside a picture travels in a header
+    private const val TEXT_CHARS = 3_000    // the relay takes no more
     private const val IMAGE_SIDE = 640      // the longer side, in pixels
     private const val IMAGE_QUALITY = 55
     private const val IMAGE_WAIT_MS = 1_500L

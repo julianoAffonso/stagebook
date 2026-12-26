@@ -177,7 +177,7 @@ Kotlin, Jetpack Compose and an audio engine in C. How to build, the pull request
 engine simulator, the Telegram notices and the USB engine pacing are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Services and libraries
-Stagebook has no server of its own. It talks to these free public services only when **Internet** is on in Settings
+Stagebook has no server of its own, only an address that passes the app's errors on. It talks to these services only when **Internet** is on in Settings
 (essential mode turns them all off), and sends only what each one needs:
 
 | Service | What for | What goes out |
@@ -185,7 +185,7 @@ Stagebook has no server of its own. It talks to these free public services only 
 | [MusicBrainz](https://musicbrainz.org) | artist and year of a song | title and artist; 1 request a second |
 | [Deezer API](https://developers.deezer.com/api) | suggested BPM and length | title and artist |
 | [ntfy.sh](https://ntfy.sh) | sending setlists, songs and PDFs by 3 words, band inbox | everything encrypted with the code's key |
-| [ntfy.sh](https://ntfy.sh) | a serious app error, sent by itself to the app's maker (only in builds made with the errors topic; a clone of the code sends nothing) | the error, the screen's name, the device model, the version and a small picture of the app's screen, which may show the lyrics that were open; not encrypted; up to 5 kept while offline |
+| errors.stagebook.app.br (Cloudflare), then [ntfy.sh](https://ntfy.sh) | a serious app error, sent by itself to the app's maker (only in the published versions; a clone of the code sends nothing) | the error, the screen's name, the device model, the version and a small picture of the app's own screen, which may show what was on it (a song's words, for instance); not encrypted; up to 5 kept while offline |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | new versions of the app | nothing but the download request |
 | Google search and chord/score sites | the import browser, only the sites you open | what any browser sends |
 

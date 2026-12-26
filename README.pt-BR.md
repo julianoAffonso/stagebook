@@ -180,7 +180,7 @@ simulador do motor, os avisos no Telegram e o ritmo do motor USB estão em
 [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md).
 
 ## Serviços e bibliotecas
-O Stagebook não tem servidor próprio. Ele fala com estes serviços públicos e gratuitos só com a **Internet** ligada em
+O Stagebook não tem servidor próprio, só um endereço que repassa os erros do app. Ele fala com estes serviços só com a **Internet** ligada em
 Ajustes (o modo essencial desliga todos), e manda só o que cada um precisa:
 
 | Serviço | Para quê | O que sai |
@@ -188,7 +188,7 @@ Ajustes (o modo essencial desliga todos), e manda só o que cada um precisa:
 | [MusicBrainz](https://musicbrainz.org) | artista e ano da música | título e artista; 1 pedido por segundo |
 | [API do Deezer](https://developers.deezer.com/api) | BPM e duração sugeridos | título e artista |
 | [ntfy.sh](https://ntfy.sh) | enviar setlists, músicas e PDFs pelas 3 palavras, caixa da banda | tudo cifrado com a chave do código |
-| [ntfy.sh](https://ntfy.sh) | erro grave do app, enviado sozinho a quem faz o app (só nas versões feitas com o tópico de erros; um clone do código não envia nada) | o erro, o nome da tela, o modelo do aparelho, a versão e uma imagem pequena da tela do app, que pode mostrar a letra aberta; sem cifra; até 5 guardados sem internet |
+| errors.stagebook.app.br (Cloudflare), depois [ntfy.sh](https://ntfy.sh) | erro grave do app, enviado sozinho a quem faz o app (só nas versões publicadas; um clone do código não envia nada) | o erro, o nome da tela, o modelo do aparelho, a versão e uma imagem pequena da tela do próprio app, que pode mostrar o que estava nela (a letra de uma música, por exemplo); sem cifra; até 5 guardados sem internet |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | versões novas do app | só o pedido de download |
 | Busca do Google e sites de cifra e partitura | o navegador de importar, só nos sites que você abre | o que qualquer navegador manda |
 

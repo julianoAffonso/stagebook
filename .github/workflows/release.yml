@@ -48,9 +48,9 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$HOME/.android/stagebook-release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
             > ~/.android/stagebook-release.properties
-      # the topic the app's own errors go to (data/ErrorReports): out of the repository, like the key
+      # where the app's own errors go (data/ErrorReports, tools/error-relay): this build alone is given the address
       - env:
-          STAGEBOOK_ERROR_TOPIC: ${{ secrets.STAGEBOOK_ERROR_TOPIC }}
+          STAGEBOOK_ERROR_RELAY: https://errors.stagebook.app.br/report
         run: ./gradlew --build-cache testDebugUnitTest lintDebug assembleRelease
       - name: Check signature and version
         id: version
