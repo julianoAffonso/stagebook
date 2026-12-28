@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
 import java.net.InetSocketAddress
@@ -42,7 +43,10 @@ class ErrorReportsTest {
         ErrorReports.screen = "Stage"
     }
 
-    @After fun clean() { ErrorReports.post = realPost; dir.deleteRecursively() }
+    @After fun clean() {
+        ErrorReports.turn(RuntimeEnvironment.getApplication(), true)   // the choice is the whole process's
+        ErrorReports.post = realPost; dir.deleteRecursively()
+    }
 
     private fun queued() = dir.listFiles { f -> f.name.endsWith(".txt") }?.size ?: 0
     private fun fail(n: Int) = report(IllegalStateException("boom $n").apply { stackTrace = arrayOf(StackTraceElement("Some", "where$n", "Some.kt", n)) })
@@ -65,6 +69,61 @@ class ErrorReportsTest {
         val text = sent.single()
         assertTrue(text, text.startsWith("Erro em segundo plano\nTela: Stage\nAparelho: "))
         assertTrue(text, "Versão: 0.2.1 (abc)" in text && "IllegalStateException: boom 1" in text)
+    }
+
+    @Test fun `the reports are on until the person says otherwise`() {
+        ErrorReports.choice(RuntimeEnvironment.getApplication())
+        assertTrue(ErrorReports.on.value)
+    }
+
+    @Test fun `turned off nothing is written or sent, and what waited is deleted`() {
+        fail(1)
+        File(dir, "9.new").writeText("half done"); File(dir, "9.part").writeText("half")
+        ErrorReports.turn(RuntimeEnvironment.getApplication(), false)
+        assertEquals(emptyList<String>(), dir.list().orEmpty().toList())
+        online = true
+        fail(2)
+        assertEquals(0, dir.list().orEmpty().size)
+        dir.mkdirs(); File(dir, "1.txt").writeText("left there")
+        ErrorReports.flush()
+        assertTrue(sent.isEmpty())
+    }
+
+    @Test fun `the choice is kept, and what was left is deleted when the app opens with it off`() {
+        val app = RuntimeEnvironment.getApplication()
+        ErrorReports.turn(app, false)
+        assertFalse(app.getSharedPreferences(ErrorReports.PREFS, 0).getBoolean(ErrorReports.KEY_ON, true))
+        // a new process: what is kept is read again, before anything can fail
+        app.getSharedPreferences(ErrorReports.PREFS, 0).edit().putBoolean(ErrorReports.KEY_ON, true).commit()
+        ErrorReports.choice(app)
+        assertTrue(ErrorReports.on.value)
+        app.getSharedPreferences(ErrorReports.PREFS, 0).edit().putBoolean(ErrorReports.KEY_ON, false).commit()
+        ErrorReports.choice(app)
+        assertFalse(ErrorReports.on.value)
+        dir.mkdirs(); File(dir, "1.txt").writeText("left there")
+        ErrorReports.setUp(dir, "an-address", "1", { true }, { true })
+        assertEquals(0, dir.list().orEmpty().size)
+    }
+
+    @Test fun `turned on again the same error is reported`() {
+        val app = RuntimeEnvironment.getApplication()
+        fail(1)
+        ErrorReports.turn(app, false)
+        fail(1)
+        ErrorReports.turn(app, true)
+        fail(1)
+        assertEquals(1, queued())
+        online = true
+        ErrorReports.flush()
+        assertEquals(1, sent.size)
+    }
+
+    @Test fun `turned off while one is on its way, the next does not leave`() {
+        dir.mkdirs(); File(dir, "1.txt").writeText("one"); File(dir, "2.txt").writeText("two"); online = true
+        ErrorReports.post = { text, _ -> sent += text; ErrorReports.turn(RuntimeEnvironment.getApplication(), false); true }
+        ErrorReports.flush()
+        assertEquals(listOf("one"), sent.toList())
+        assertEquals(0, dir.list().orEmpty().size)
     }
 
     @Test fun `the queue keeps only the last few`() {

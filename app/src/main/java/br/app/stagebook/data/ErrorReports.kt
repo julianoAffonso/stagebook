@@ -10,6 +10,10 @@ import java.io.File
 import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.core.content.edit
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -27,10 +31,17 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Nothing leaves without the relay's address (a build made without it), with the internet part of the app off
  * (essential mode), or offline. The text carries the error, the screen's name, the device and the version; the picture
  * shows what was on that screen, a song's words with it. The library never goes.
+ *
+ * The person turns them off in About ([turn]): from then on nothing is written or sent, and what was waiting is deleted.
+ * The choice is this device's own: it is not part of the look, so no backup carries it to another one.
  */
 object ErrorReports {
     /** The screen in view, as the navigation names it (set by the nav host). */
     @Volatile var screen: String = ""
+
+    private val _on = MutableStateFlow(true)
+    /** Whether the person lets the reports go; so until they say otherwise. */
+    val on: StateFlow<Boolean> = _on.asStateFlow()
 
     private var dir: File? = null
     private var relay: String = ""
@@ -42,8 +53,30 @@ object ErrorReports {
     private val seen = HashSet<String>()   // one report per error and session: a loop that fails doesn't fill the queue
     internal var post: (text: String, image: File?) -> Boolean = ::send   // the tests take its place
 
+    /** What the person chose the last time, read before anything can be reported ([start]). */
+    internal fun choice(context: Context) {
+        _on.value = runCatching { prefs(context).getBoolean(KEY_ON, true) }.getOrDefault(true)
+    }
+
+    /** The person's choice, for now and for the next times the app opens. */
+    fun turn(context: Context, on: Boolean) {
+        _on.value = on   // first: nothing else leaves while it is being kept
+        // written before going on: a crash right after must not bring the reports back
+        prefs(context).edit(commit = true) { putBoolean(KEY_ON, on) }
+        if (!on) forget()
+    }
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    // everything waiting; the same error may be reported again once they are back on
+    private fun forget() {
+        dir?.listFiles().orEmpty().forEach { it.delete() }
+        synchronized(seen) { seen.clear() }
+    }
+
     fun start(app: Application, internetOn: () -> Boolean) {
         if (dir != null) return
+        choice(app)
         relay = runCatching {
             app.packageManager.getApplicationInfo(app.packageName, android.content.pm.PackageManager.GET_META_DATA).metaData?.getString(META).orEmpty()
         }.getOrDefault("")
@@ -74,6 +107,7 @@ object ErrorReports {
             f.name.endsWith(PART) || f.name.endsWith(IMAGE) && !File(dir, f.name.removeSuffix(IMAGE) + TEXT).isFile && !File(dir, f.name.removeSuffix(IMAGE) + NEW).isFile -> f.delete()
         }
         synchronized(seen) { seen.clear() }
+        if (!on.value) forget()
     }
 
     /** An error a background service caught instead of crashing ([backgroundScope]): reported once, and sent now. */
@@ -85,10 +119,10 @@ object ErrorReports {
     /** Sends what is waiting (app open, or right after an error that didn't close the app). Never on the main thread. */
     fun flush() {
         val d = dir ?: return
-        if (relay.isEmpty() || !internetOn() || !online() || !sending.compareAndSet(false, true)) return
+        if (!on.value || relay.isEmpty() || !internetOn() || !online() || !sending.compareAndSet(false, true)) return
         try {
             // asked again after each: another error may have come while one was on its way
-            while (true) {
+            while (on.value) {
                 val text = d.listFiles { f -> f.name.endsWith(TEXT) }?.minByOrNull { it.name } ?: break
                 val image = File(d, text.name.removeSuffix(TEXT) + IMAGE).takeIf { it.isFile }
                 if (!post(text.readText(), image)) return   // still offline, or the relay takes no more now: the rest waits too
@@ -101,6 +135,7 @@ object ErrorReports {
     // writes the report to the queue; false when this error was already reported in this session
     private fun record(error: Throwable, crash: Boolean): Boolean {
         val d = dir ?: return false
+        if (!on.value) return false
         val trace = error.stackTraceToString().lineSequence().take(TRACE_LINES).joinToString("\n")
         val key = trace.lineSequence().take(3).joinToString("|")
         if (!synchronized(seen) { seen.add(key) }) return false
@@ -123,6 +158,7 @@ object ErrorReports {
         d.listFiles { f -> f.name.endsWith(TEXT) }?.sortedBy { it.name }?.dropLast(MAX_KEPT)?.forEach { old ->
             old.delete(); File(d, old.name.removeSuffix(TEXT) + IMAGE).delete()
         }
+        if (!on.value) forget()   // turned off while this one was being written
         return true
     }
 
@@ -169,6 +205,8 @@ object ErrorReports {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setFixedLengthStreamingMode(body.size)
+            c.connect()
+            if (!on.value) return@runCatching false   // turned off while the relay was being reached: nothing leaves
             c.outputStream.use { it.write(body) }
             c.responseCode in DONE
         } finally { c.disconnect() }
@@ -177,6 +215,8 @@ object ErrorReports {
     private const val META = "br.app.stagebook.ERROR_RELAY"
     private val DONE = setOf(200, 400, 413)   // taken, or never to be taken
     private const val DIR = "error-reports"
+    internal const val PREFS = "error_reports"
+    internal const val KEY_ON = "on"
     private const val TEXT = ".txt"
     private const val IMAGE = ".jpg"
     private const val NEW = ".new"      // a text whose picture is still being taken

@@ -159,6 +159,10 @@ O Stagebook não está na Play Store; ele sai só por aqui, de graça. Precisa d
    reinicia para terminar. No Android 11 ou mais antigo, o Android pede a confirmação a cada versão. Se o servidor
    falha por um instante, procurar e baixar tentam de novo sozinhos.
 
+Para conferir que um arquivo baixado saiu deste código, pela publicação do próprio repositório, rode
+`gh attestation verify stagebook.apk -R julianoAffonso/stagebook` com o [GitHub CLI](https://cli.github.com). Vale só
+para as versões publicadas daqui em diante; as anteriores não têm esse atestado.
+
 **Por que fora da Play Store?** O app importa letras e cifras de sites, e as regras da loja sobre conteúdo com
 direito autoral deixam esse tipo de app sujeito a ser retirado de uma hora para outra. Além disso, ele se atualiza
 direto por estes releases, o que a loja não permite. Assim as versões saem sem esperar revisão, e o código fica aberto
@@ -192,7 +196,7 @@ Ajustes (o modo essencial desliga todos), e manda só o que cada um precisa:
 | [MusicBrainz](https://musicbrainz.org) | artista e ano da música | título e artista; 1 pedido por segundo |
 | [API do Deezer](https://developers.deezer.com/api) | BPM e duração sugeridos | título e artista |
 | [ntfy.sh](https://ntfy.sh) | enviar setlists, músicas e PDFs pelas 3 palavras, caixa da banda | tudo cifrado com a chave do código |
-| errors.stagebook.app.br (Cloudflare), depois [ntfy.sh](https://ntfy.sh) | erro grave do app, enviado sozinho a quem faz o app (só nas versões publicadas; um clone do código não envia nada) | o erro, o nome da tela, o modelo do aparelho e a versão do Android, a versão do app, a hora e uma imagem pequena da tela do próprio app, que pode mostrar o que estava nela (a letra de uma música, por exemplo); sem cifra; até 5 guardados sem internet |
+| errors.stagebook.app.br (Cloudflare), depois [ntfy.sh](https://ntfy.sh) | erro grave do app, enviado a quem faz o app, a não ser que você desligue em Ajustes → Sobre (só nas versões publicadas; um clone do código não envia nada) | o erro, o nome da tela, o modelo do aparelho e a versão do Android, a versão do app, a hora e uma imagem pequena da tela do próprio app, que pode mostrar o que estava nela (a letra de uma música, por exemplo); sem cifra; até 5 guardados sem internet |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | versões novas do app | só o pedido de download |
 | Busca do Google e sites de cifra e partitura | o navegador de importar, só nos sites que você abre | o que qualquer navegador manda |
 

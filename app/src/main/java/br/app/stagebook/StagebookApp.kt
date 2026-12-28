@@ -27,7 +27,7 @@ class StagebookApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // serious errors go by themselves to the maker (nothing in a build without the address, or with the internet off)
+        // serious errors go by themselves to the maker (nothing in a build without the address, with the internet off, or with the reports turned off in About)
         br.app.stagebook.data.ErrorReports.start(this) { repository.library.value.look.internetOn }
         // Settings → Advanced: what Android put back by itself is written again (only with the permission, and the
         // player's tweaks only with the player on)

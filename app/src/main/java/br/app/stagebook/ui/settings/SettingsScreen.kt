@@ -431,6 +431,7 @@ fun SettingsRoute(
                 onBandOn = viewModel::setBandOn,
                 onInternetOn = viewModel::setInternetOn,
                 onExtrasOn = viewModel::setExtrasOn,
+                onReportsOn = viewModel::setReportsOn,
                 onAutoTags = viewModel::autoTags,
                 onBackup = { parts ->
                     backupParts = parts
@@ -582,6 +583,7 @@ data class SettingsActions(
     val onCheckUpdate: () -> Unit = {},
     val onOpenLink: (String) -> Unit = {},
     val onOpenHelp: () -> Unit = {},
+    val onReportsOn: (Boolean) -> Unit = {},
     val onDownloadUpdate: () -> Unit = {},
     val onInstallUpdate: () -> Unit = {},
     val installWaiting: Boolean = false,   // the install is with Android: Install stays off until it answers
@@ -2176,6 +2178,7 @@ private fun AboutDetail(uiState: SettingsUiState, actions: SettingsActions) {
     if (uiState.look.internetOn) UpdateDetail(uiState, actions)   // checking for a new version uses the internet (T19)
     SettingsCard(stringResource(R.string.about_privacy)) {
         Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.settingsItem("about_privacy"))
+        SwitchRow(stringResource(R.string.reports_on), uiState.reportsOn, actions.onReportsOn, Modifier.settingsItem("error_reports"), detail = stringResource(R.string.reports_what))
     }
     SettingsCard(stringResource(R.string.about_open_source)) {
         Text(stringResource(R.string.about_open_source_text), style = MaterialTheme.typography.bodyMedium)
