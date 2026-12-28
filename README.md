@@ -157,6 +157,10 @@ Stagebook isn't on the Play Store; it's only here, for free. Needs Android 9 or 
    without asking again and the app restarts to finish. On Android 11 or older, Android asks to confirm every version.
    If the server fails for a moment, checking and downloading try again by themselves.
 
+To check that a download was built from this code by the release workflow, run
+`gh attestation verify stagebook.apk -R julianoAffonso/stagebook` with the [GitHub CLI](https://cli.github.com). It
+works only for versions published from now on; older ones have no attestation.
+
 **Why not the Play Store?** The app imports lyrics and chords from websites, and the store's rules on copyrighted
 content leave this kind of app open to being pulled at any time. It also updates itself straight from these releases,
 which the store doesn't allow. This way new versions come out without waiting for a review, and the code stays open

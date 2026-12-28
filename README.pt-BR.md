@@ -159,6 +159,10 @@ O Stagebook não está na Play Store; ele sai só por aqui, de graça. Precisa d
    reinicia para terminar. No Android 11 ou mais antigo, o Android pede a confirmação a cada versão. Se o servidor
    falha por um instante, procurar e baixar tentam de novo sozinhos.
 
+Para conferir que um arquivo baixado saiu deste código, pela publicação do próprio repositório, rode
+`gh attestation verify stagebook.apk -R julianoAffonso/stagebook` com o [GitHub CLI](https://cli.github.com). Vale só
+para as versões publicadas daqui em diante; as anteriores não têm esse atestado.
+
 **Por que fora da Play Store?** O app importa letras e cifras de sites, e as regras da loja sobre conteúdo com
 direito autoral deixam esse tipo de app sujeito a ser retirado de uma hora para outra. Além disso, ele se atualiza
 direto por estes releases, o que a loja não permite. Assim as versões saem sem esperar revisão, e o código fica aberto
