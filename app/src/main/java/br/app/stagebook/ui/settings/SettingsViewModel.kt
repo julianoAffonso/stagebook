@@ -67,6 +67,7 @@ data class SettingsUiState(
     val lastKey: PedalKeyUi? = null,
     val version: String = "",
     val pedalConnected: Boolean = false,
+    val reportsOn: Boolean = true,   // a report goes when the app fails (data/ErrorReports), this device's own choice
     val update: UpdateState = UpdateState.Idle,
     val midi: MidiState = MidiState(),
     val language: AppLanguage = AppLanguage.SYSTEM,
@@ -279,7 +280,8 @@ class SettingsViewModel @Inject constructor(
         midi.state,
         language,
         enricher.progress,
-    ) { s, m, lang, e -> s.copy(midi = m, language = lang, enrich = e) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+        br.app.stagebook.data.ErrorReports.on,
+    ) { s, m, lang, e, reports -> s.copy(midi = m, language = lang, enrich = e, reportsOn = reports) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /** Saves the language and updates the picker at once; the screen then recreates to apply it. */
     fun setLanguage(lang: AppLanguage) {
@@ -322,6 +324,7 @@ class SettingsViewModel @Inject constructor(
     fun setBandOn(on: Boolean) = repository.updateLook { it.copy(bandOn = on).copy(essentialAlertOff = false) }
     fun setInternetOn(on: Boolean) = repository.updateLook { it.copy(internetOn = on).copy(essentialAlertOff = false) }
     fun setExtrasOn(on: Boolean) = repository.updateLook { it.copy(extrasOn = on).copy(essentialAlertOff = false) }
+    fun setReportsOn(on: Boolean) = br.app.stagebook.data.ErrorReports.turn(context, on)
 
     // touching any part clears "Don't show again": the alert on open comes back with the new list
     /**

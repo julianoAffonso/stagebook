@@ -287,6 +287,8 @@
     <string name="about_tagline">Letras, cifras e backing tracks para tocar ao vivo, sozinho ou com a banda.</string>
     <string name="about_privacy">Privacidade</string>
     <string name="about_privacy_text">Suas músicas, setlists e ajustes ficam neste aparelho. O que vai para a banda ou pela internet vai protegido, e ninguém no caminho consegue ler. Sem conta, sem propaganda, sem rastreio. Se o app falhar, ele manda sozinho a quem faz o app o erro, o nome da tela, o modelo do aparelho e a versão do Android, a versão do app, a hora e uma imagem pequena da tela do Stagebook naquele momento, que pode mostrar a letra aberta. Esse envio não é cifrado.</string>
+    <string name="reports_on">Enviar um relatório quando o Stagebook falha</string>
+    <string name="reports_what">Ajuda a corrigir defeitos. Desligado, nada sobre falhas é guardado nem enviado.</string>
     <string name="about_credits">Serviços e bibliotecas</string>
     <string name="about_services_text">O Stagebook não tem servidor próprio, só um endereço que repassa os erros do app. Com a internet ligada, ele usa:\n• MusicBrainz: artista e ano\n• API do Deezer: BPM e duração\n• ntfy.sh: envios por 3 palavras e caixa da banda, cifrados\n• errors.stagebook.app.br (Cloudflare), depois ntfy.sh: um erro grave do app vai para quem faz o app, sem cifra, com uma imagem pequena da tela do próprio app. Ela pode mostrar o que estava na tela, a letra de uma música, por exemplo\n• GitHub Releases: versões novas\n• Os sites que você abre no navegador da importação</string>
     <string name="about_libraries_text">Feito com bibliotecas de código aberto: Kotlin, kotlinx.coroutines e kotlinx.serialization, Jetpack Compose e Material 3, AndroidX e CameraX, Hilt, Reorderable, ZXing e PdfBox-Android (Apache 2.0); stb_vorbis, dr_mp3 e dr_wav (domínio público ou MIT).</string>
@@ -1436,6 +1438,7 @@
     <string name="kw_help">ajuda como usar manual help how to manual</string>
     <string name="kw_update">atualizar versão novidades update version news</string>
     <string name="kw_privacy">privacidade dados privacy data</string>
+    <string name="kw_reports">erro falha falhou relatório privacidade error crash fails report privacy</string>
     <string name="kw_code">código fonte github code source github</string>
     <string name="kw_support">apoiar doar contribuir support donate contribute</string>
     <string name="kw_hxpad">hxpad hx stomp pedaleira multi-effects</string>

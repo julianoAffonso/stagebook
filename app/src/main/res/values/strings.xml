@@ -270,6 +270,8 @@
     <string name="about_tagline">Lyrics, chords and backing tracks to play live, solo or with the band.</string>
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_text">Your songs, setlists and settings stay on this device. What goes to the band or over the internet is protected, and nobody in between can read it. No account, no ads, no tracking. If the app fails, it sends by itself to the app\'s maker the error, the screen\'s name, the device model and its Android version, the app version, the time and a small picture of Stagebook\'s screen at that moment, which may show the lyrics that were open. That send is not encrypted.</string>
+    <string name="reports_on">Send a report when Stagebook fails</string>
+    <string name="reports_what">It helps to fix faults. Turned off, nothing about a failure is kept or sent.</string>
     <string name="about_credits">Services and libraries</string>
     <string name="about_services_text">Stagebook has no server of its own, only an address that passes the app\'s errors on. With Internet on, it uses:\n• MusicBrainz: artist and year\n• Deezer API: BPM and length\n• ntfy.sh: sends by 3 words and the band inbox, encrypted\n• errors.stagebook.app.br (Cloudflare), then ntfy.sh: a serious app error goes to the app\'s maker, not encrypted, with a small picture of the app\'s own screen. It may show what was on it, a song\'s words for instance\n• GitHub Releases: new versions\n• The sites you open in the import browser</string>
     <string name="about_libraries_text">Made with open source libraries: Kotlin, kotlinx.coroutines and kotlinx.serialization, Jetpack Compose and Material 3, AndroidX and CameraX, Hilt, Reorderable, ZXing and PdfBox-Android (Apache 2.0); stb_vorbis, dr_mp3 and dr_wav (public domain or MIT).</string>
@@ -1378,6 +1380,7 @@
     <string name="kw_help">ajuda como usar manual help how to manual</string>
     <string name="kw_update">atualizar versão novidades update version news</string>
     <string name="kw_privacy">privacidade dados privacy data</string>
+    <string name="kw_reports">erro falha falhou relatório privacidade error crash fails report privacy</string>
     <string name="kw_code">código fonte github code source github</string>
     <string name="kw_support">apoiar doar contribuir support donate contribute</string>
     <string name="kw_hxpad">hxpad hx stomp pedaleira multi-effects</string>

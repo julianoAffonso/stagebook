@@ -193,7 +193,7 @@ Stagebook has no server of its own, only an address that passes the app's errors
 | [MusicBrainz](https://musicbrainz.org) | artist and year of a song | title and artist; 1 request a second |
 | [Deezer API](https://developers.deezer.com/api) | suggested BPM and length | title and artist |
 | [ntfy.sh](https://ntfy.sh) | sending setlists, songs and PDFs by 3 words, band inbox | everything encrypted with the code's key |
-| errors.stagebook.app.br (Cloudflare), then [ntfy.sh](https://ntfy.sh) | a serious app error, sent by itself to the app's maker (only in the published versions; a clone of the code sends nothing) | the error, the screen's name, the device model and its Android version, the app version, the time and a small picture of the app's own screen, which may show what was on it (a song's words, for instance); not encrypted; up to 5 kept while offline |
+| errors.stagebook.app.br (Cloudflare), then [ntfy.sh](https://ntfy.sh) | a serious app error, sent to the app's maker unless you turn it off in Settings → About (only in the published versions; a clone of the code sends nothing) | the error, the screen's name, the device model and its Android version, the app version, the time and a small picture of the app's own screen, which may show what was on it (a song's words, for instance); not encrypted; up to 5 kept while offline |
 | [GitHub Releases](https://github.com/julianoAffonso/stagebook/releases) | new versions of the app | nothing but the download request |
 | Google search and chord/score sites | the import browser, only the sites you open | what any browser sends |
 
