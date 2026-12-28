@@ -60,9 +60,9 @@ object ErrorReports {
 
     /** The person's choice, for now and for the next times the app opens. */
     fun turn(context: Context, on: Boolean) {
+        _on.value = on   // first: nothing else leaves while it is being kept
         // written before going on: a crash right after must not bring the reports back
         prefs(context).edit(commit = true) { putBoolean(KEY_ON, on) }
-        _on.value = on
         if (!on) forget()
     }
 
@@ -205,6 +205,8 @@ object ErrorReports {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setFixedLengthStreamingMode(body.size)
+            c.connect()
+            if (!on.value) return@runCatching false   // turned off while the relay was being reached: nothing leaves
             c.outputStream.use { it.write(body) }
             c.responseCode in DONE
         } finally { c.disconnect() }
