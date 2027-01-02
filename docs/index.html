@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en" class="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- stagebook.app.br/: the presentation page, in Portuguese and English in one file; no network call besides its own images -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<!-- stagebook.app.br/: the presentation page, in Portuguese and English in one file; no network call besides its own images and, once play is pressed, its own film -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Stagebook: lyrics, chords and backing tracks app for live musicians (Android)</title>
 <meta name="description" content="Lyrics, chords and backing tracks on Android, for musicians on stage. Free, no ads, no account.">
 <link rel="canonical" href="https://stagebook.app.br/">
@@ -12,7 +12,7 @@
 <meta property="og:description" content="Lyrics, chords, PDF scores and backing tracks on Android, for musicians on stage. Free, no ads, no account.">
 <meta property="og:image" content="https://stagebook.app.br/logo.png">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://stagebook.app.br/#app","name":"Stagebook","url":"https://stagebook.app.br/","description":"Free Android app for musicians on stage: lyrics, chords, PDF scores, setlists and multichannel backing tracks, with Bluetooth or MIDI pedal page turning and band sync.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","pt-BR"],"applicationCategory":"MusicApplication","operatingSystem":"Android 9+","image":"https://stagebook.app.br/logo.png","downloadUrl":"https://github.com/julianoAffonso/stagebook/releases/latest","softwareHelp":"https://stagebook.app.br/help/","license":"https://polyformproject.org/licenses/shield/1.0.0/","sameAs":["https://github.com/julianoAffonso/stagebook"]},{"@type":"WebSite","@id":"https://stagebook.app.br/#site","url":"https://stagebook.app.br/","name":"Stagebook","inLanguage":["en","pt-BR"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://stagebook.app.br/#app","name":"Stagebook","url":"https://stagebook.app.br/","description":"Free Android app for musicians on stage: lyrics, chords, PDF scores, setlists and multichannel backing tracks, with Bluetooth or MIDI pedal page turning and band sync.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","pt-BR"],"applicationCategory":"MusicApplication","operatingSystem":"Android 9+","image":"https://stagebook.app.br/logo.png","downloadUrl":"https://github.com/julianoAffonso/stagebook/releases/latest","softwareHelp":"https://stagebook.app.br/help/","license":"https://polyformproject.org/licenses/shield/1.0.0/","sameAs":["https://github.com/julianoAffonso/stagebook"]},{"@type":"WebSite","@id":"https://stagebook.app.br/#site","url":"https://stagebook.app.br/","name":"Stagebook","inLanguage":["en","pt-BR"]},{"@type":"VideoObject","name":"Stagebook in 72 seconds","description":"The whole show on one screen: lyrics, chords, pedal page turning, PDF scores, backing tracks and band sync. With music, no speech.","thumbnailUrl":"https://stagebook.app.br/video/stagebook-en.jpg","contentUrl":"https://stagebook.app.br/video/stagebook-en.mp4","uploadDate":"2027-01-02T12:00:00-03:00","duration":"PT1M12S","about":{"@id":"https://stagebook.app.br/#app"}}]}</script>
 <meta name="theme-color" content="#121212">
 <link rel="icon" href="logo.png">
 <script>
@@ -63,8 +63,15 @@ h1 em { font-style: normal; color: var(--accent); }
 .btn.ghost { background:var(--raised); color:var(--fg); }
 .btn.ghost:hover { background:#333; }
 .fine { color:var(--muted); font-size:14px; margin: 16px 0 0; }
-.shot { margin: 48px auto 0; max-width: 980px; border-radius: 20px; overflow:hidden; background:#000;
-        border: 1px solid var(--line); box-shadow: 0 24px 80px rgba(0,0,0,.6), 0 0 120px rgba(74,246,205,.10); }
+
+/* the film */
+.film { position:relative; max-width:1040px; margin:clamp(32px, 5vw, 56px) auto 0; border-radius:28px; overflow:hidden; background:#000; border:1px solid var(--line); box-shadow:0 30px 90px rgba(74,246,205,.16); }
+.film video { display:block; width:100%; height:auto; aspect-ratio:16/9; }
+.film button { position:absolute; inset:0; margin:auto; padding:0; width:clamp(64px, 9vw, 96px); height:clamp(64px, 9vw, 96px); border:0; border-radius:50%; background:var(--accent); color:var(--on-accent); cursor:pointer; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+.film button[hidden] { display:none; }
+.film button:focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+.film button svg { width:62%; height:62%; display:block; margin:auto; }
+@media (max-width:640px) { .film { border-radius:18px; } }
 
 /* sections */
 section.wrap { padding-top: 72px; }
@@ -161,11 +168,8 @@ footer .copy { margin-left:auto; }
     <a class="btn ghost" href="https://github.com/julianoAffonso/stagebook"><span class="pt">Código no GitHub</span><span class="en">Source on GitHub</span></a>
   </div>
   <p class="fine"><span class="pt">Grátis · Android 9+ · celular e tablet · sem cadastro</span><span class="en">Free · Android 9+ · phone and tablet · no account</span></p>
-  <div class="shot">
-    <img src="help/img/tablet_6_palco_cifra.jpg" data-pt="ajuda/img/tablet_6_palco_cifra.jpg" width="1400" height="875"
-         alt="The stage: a song in full screen, sections in green, chords in yellow above the lyrics"
-         data-alt-pt="O palco: uma música em tela cheia, seções em verde e acordes em amarelo em cima da letra">
-  </div>
+  <div class="film pt"><video poster="video/stagebook-pt.jpg" width="1920" height="1080" preload="none" playsinline controls aria-label="O Stagebook em 72 segundos, com música e sem narração"><source src="video/stagebook-pt.mp4" type="video/mp4"></video><button type="button" aria-label="Ver o vídeo: 72 segundos, com música"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button></div>
+  <div class="film en"><video poster="video/stagebook-en.jpg" width="1920" height="1080" preload="none" playsinline controls aria-label="Stagebook in 72 seconds, with music and no speech"><source src="video/stagebook-en.mp4" type="video/mp4"></video><button type="button" aria-label="Watch the film: 72 seconds, with music"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button></div>
 </div>
 
 <section class="wrap" id="palco">
@@ -392,9 +396,9 @@ footer .copy { margin-left:auto; }
 (function () {
   var root = document.documentElement;
   var text = {
-    pt: { title: "Stagebook: o show inteiro numa tela só",
+    pt: { title: "Stagebook: app de letras, cifras e backing tracks para tocar ao vivo (Android)",
           desc: "Letra, cifra e backing track no Android, para músicos no palco. Grátis, sem anúncio, sem cadastro." },
-    en: { title: "Stagebook: your whole show on one screen",
+    en: { title: "Stagebook: lyrics, chords and backing tracks app for live musicians (Android)",
           desc: "Lyrics, chords and backing tracks on Android, for musicians on stage. Free, no ads, no account." }
   };
   var imgs = document.querySelectorAll("img[data-pt]");
@@ -416,10 +420,18 @@ footer .copy { margin-left:auto; }
     for (var b = 0; b < buttons.length; b++) buttons[b].setAttribute("aria-pressed", String(buttons[b].getAttribute("data-set") === lang));
   }
   apply(root.className === "pt" ? "pt" : "en");
+  // the film is asked for only when play is pressed; one in the other language stops with its page
+  document.querySelectorAll(".film").forEach(function (f) {
+    var v = f.querySelector("video"), b = f.querySelector("button");
+    v.controls = false;
+    b.addEventListener("click", function () { b.hidden = true; v.controls = true; v.play(); v.focus(); });
+    v.addEventListener("ended", function () { v.controls = false; b.hidden = false; v.load(); });
+  });
   document.querySelector(".switch").addEventListener("click", function (e) {
     var lang = e.target && e.target.getAttribute && e.target.getAttribute("data-set");
     if (!lang) return;
     try { localStorage.setItem("stagebook-lang", lang); } catch (err) {}
+    document.querySelectorAll(".film video").forEach(function (v) { v.pause(); });
     apply(lang);
   });
 })();
