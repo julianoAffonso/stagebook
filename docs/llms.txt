@@ -1,0 +1,19 @@
+# Stagebook
+
+> Free Android app for musicians on stage: lyrics, chords, PDF scores, setlists and backing tracks on one screen. No ads, no account.
+
+- Runs on: Android 9 or newer, phone and tablet
+- Page turning: Bluetooth or MIDI pedal, a tap, or auto-scroll
+- Chords: ChordPro, transpose, capo, and diagrams with sound for guitar, ukulele, cavaquinho and keyboard
+- Backing tracks: OGG with any number of channels, MP3 or WAV, on a USB audio interface or the device's output, with mixer and EQ
+- Band: one person leads and everyone's stage follows
+- License: PolyForm Shield 1.0.0, source available
+- Languages: English and Brazilian Portuguese
+
+## Pages
+
+- [Home](https://stagebook.app.br/): what it does, with pictures
+- [Help](https://stagebook.app.br/help/): every screen explained
+- [Ajuda em português](https://stagebook.app.br/ajuda/)
+- [Download](https://github.com/julianoAffonso/stagebook/releases/latest)
+- [Source code](https://github.com/julianoAffonso/stagebook)
